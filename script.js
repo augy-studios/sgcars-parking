@@ -142,7 +142,7 @@
         lastUpdatedText.textContent = 'Fetching live data…';
 
         try {
-            const res = await fetch('/api/carparks');
+            const res = await signedFetch('/api/carparks');
             if (!res.ok) throw new Error(`Server error ${res.status}`);
             const data = await res.json();
 
@@ -521,7 +521,7 @@
 
     async function geocodeSearch(query) {
         try {
-            const res = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`);
+            const res = await signedFetch(`/api/geocode?q=${encodeURIComponent(query)}`);
             if (!res.ok) return;
             const results = await res.json();
             showSuggestions(results);
@@ -648,5 +648,10 @@
         });
     }
 
-    init();
+    // No login on this site - every visitor is a guest, must have a signing key before any API call
+    initGuestKey('sg-car-parking-finder')
+        .then(init)
+        .catch((err) => {
+            showError('Failed to initialize: ' + err.message);
+        });
 })();
