@@ -1,4 +1,4 @@
-const CACHE = "sgcars-v1";
+const CACHE = "sgcars-v2";
 
 const ASSETS = [
   "/",
@@ -6,7 +6,9 @@ const ASSETS = [
   "/style.css",
   "/script.js",
   "/map.js",
-  "/theme.js",
+  "/js/theme.js",
+  "/js/icons.js",
+  "/js/ui.js",
   "/lib/uwu-request-signing.js",
   "/manifest.json",
   "/favicon.ico",

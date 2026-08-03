@@ -296,7 +296,8 @@
 
         const prev = document.createElement('button');
         prev.className = 'page-btn';
-        prev.textContent = '←';
+        prev.innerHTML = window.icon('chevron-left');
+        prev.setAttribute('aria-label', 'Previous page');
         prev.disabled = page <= 1;
         prev.addEventListener('click', () => { currentPage--; scheduleRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
         bar.appendChild(prev);
@@ -315,7 +316,8 @@
 
         const next = document.createElement('button');
         next.className = 'page-btn';
-        next.textContent = '→';
+        next.innerHTML = window.icon('chevron-right');
+        next.setAttribute('aria-label', 'Next page');
         next.disabled = page >= totalPages;
         next.addEventListener('click', () => { currentPage++; scheduleRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
         bar.appendChild(next);
@@ -332,7 +334,7 @@
         const area = cp.Area ? `<span>${cp.Area}</span><span class="meta-dot"></span>` : '';
         const updatedAgo = lastFetch ? timeAgo(lastFetch) : '';
 
-        // Availability bar — estimate capacity (not provided by API, use 999 as fallback)
+        // Availability bar: estimate capacity (not provided by API, use 999 as fallback)
         // We only show the lot count coloured since we don't have total capacity
         card.innerHTML = `
       <div class="card-header">
@@ -383,12 +385,12 @@
         <div class="detail-avail-card">
           <div class="detail-avail-label">Available Lots</div>
           <div class="detail-avail-num ${cls}">${lots}</div>
-          <div style="font-size:0.75rem;color:var(--text-muted)">${lots === 0 ? 'Carpark is full' : lots > 50 ? 'Plenty of space' : lots >= 10 ? 'Getting limited' : 'Almost full'}</div>
+          <div class="detail-avail-note">${lots === 0 ? 'Carpark is full' : lots > 50 ? 'Plenty of space' : lots >= 10 ? 'Getting limited' : 'Almost full'}</div>
         </div>
         <div class="detail-avail-card">
           <div class="detail-avail-label">Carpark ID</div>
-          <div style="font-family:var(--font-main);font-size:1.4rem">${cp.CarParkID}</div>
-          <div style="font-size:0.75rem;color:var(--text-muted)">Updated ${lastFetch ? timeAgo(lastFetch) : 'recently'}</div>
+          <div class="detail-avail-id">${cp.CarParkID}</div>
+          <div class="detail-avail-note">Updated ${lastFetch ? timeAgo(lastFetch) : 'recently'}</div>
         </div>
       </div>
       ${coords ? `

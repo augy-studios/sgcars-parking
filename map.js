@@ -5,6 +5,8 @@ const MapManager = (() => {
     let allMarkers = []; // { marker, carpark }
     let onCarparkSelect = null;
 
+    // Pin colours are fixed-meaning accents: they sit on always-light OSM
+    // tiles, so they do not follow the light/dark mode tokens.
     const GREEN_ICON = createIcon('#22c55e');
     const AMBER_ICON = createIcon('#f59e0b');
     const RED_ICON = createIcon('#ef4444');
@@ -67,12 +69,11 @@ const MapManager = (() => {
                 return L.divIcon({
                     className: '',
                     html: `<div style="
-            background: var(--btn-primary-bg, #1a4a1a);
-            color: var(--btn-primary-text, #ccffcc);
+            background: var(--brand-fill);
+            color: var(--on-brand);
             width: 38px; height: 38px;
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            font-family: 'Jua', sans-serif;
             font-size: 13px;
             border: 2px solid white;
             box-shadow: 0 2px 8px rgba(0,0,0,0.25);
@@ -108,12 +109,12 @@ const MapManager = (() => {
             const motoSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>';
             const truckSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 6v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
             const typeIcon = cp.LotType === 'Y' ? motoSvg : cp.LotType === 'H' ? truckSvg : carSvg;
-            const availColor = lots > 50 ? '#16a34a' : lots >= 10 ? '#b45309' : '#dc2626';
+            const availClass = lots > 50 ? 'green' : lots >= 10 ? 'amber' : 'red';
 
             marker.bindPopup(`
         <div class="map-popup-name">${cp.Development || cp.CarParkID}</div>
         <div class="map-popup-sub">${cp.Agency} ${cp.Area ? '· ' + cp.Area : ''}</div>
-        <div class="map-popup-avail" style="color:${availColor}">${typeIcon} ${lots} lots available</div>
+        <div class="map-popup-avail ${availClass}">${typeIcon} ${lots} lots available</div>
       `);
 
             marker.on('click', () => {

@@ -1,196 +1,33 @@
+/* ---- base ---- */
 * {
   padding: 0;
   margin: 0;
   box-sizing: border-box;
-  font-family: "Jua", sans-serif;
-
-  /* Chrome and Opera */
-  user-select: none;
-
-  /* Safari */
+  font-family: "Jua", "Segoe UI", sans-serif;
   -webkit-user-select: none;
-
-  /* Konqueror HTML */
-  -khtml-user-select: none;
-
-  /* Firefox */
-  -moz-user-select: none;
-
-  /* Internet Explorer/Edge */
-  -ms-user-select: none;
+  user-select: none;
 }
 
-:link {
-  color: #6f6;
-}
+html, body { height: 100%; }
+input, textarea { user-select: text; }
 
-:visited {
-  color: #66f;
-}
+:link, :visited { color: var(--brand-ink); }
+a:hover { text-decoration: none; }
 
-/* ── THEME VARIABLES ── */
-:root {
-  --brand: #ccffcc;
-  --brand-dark: #a3e6a3;
-  --brand-text: #1a4a1a;
-  --bg-base: #e8fce8;
-  --bg-alt: #f2fef2;
-  --glass-bg: rgba(204, 255, 204, 0.35);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 8px 32px rgba(100, 180, 100, 0.18);
-  --text-primary: #1a3a1a;
-  --text-secondary: #4a6a4a;
-  --text-muted: #7a9a7a;
-  --card-hover: rgba(204, 255, 204, 0.6);
-  --chip-active-bg: #1a4a1a;
-  --chip-active-text: #ccffcc;
-  --btn-primary-bg: #1a4a1a;
-  --btn-primary-text: #ccffcc;
-  --input-bg: rgba(255, 255, 255, 0.55);
-  --scrollbar-thumb: #a3e6a3;
-  --green: #22c55e;
-  --amber: #f59e0b;
-  --red: #ef4444;
-  --radius-card: 18px;
-  --radius-btn: 12px;
-  --radius-chip: 24px;
-  --font-main: 'Jua', sans-serif;
-  --font-body: 'Jua', sans-serif;
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
 }
+button:disabled { cursor: not-allowed; opacity: 0.6; }
 
-[data-theme="notgreen1"] {
-  --brand: #ffcccc;
-  --brand-dark: #f5a0a0;
-  --brand-text: #4a1a1a;
-  --bg-base: #fceaea;
-  --bg-alt: #fef2f2;
-  --glass-bg: rgba(255, 204, 204, 0.35);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 8px 32px rgba(200, 100, 100, 0.15);
-  --text-primary: #3a1a1a;
-  --text-secondary: #6a3a3a;
-  --text-muted: #9a6a6a;
-  --card-hover: rgba(255, 204, 204, 0.6);
-  --chip-active-bg: #4a1a1a;
-  --chip-active-text: #ffcccc;
-  --btn-primary-bg: #4a1a1a;
-  --btn-primary-text: #ffcccc;
-  --input-bg: rgba(255, 255, 255, 0.55);
-  --scrollbar-thumb: #f5a0a0;
-}
-
-[data-theme="notgreen2"] {
-  --brand: #ccccff;
-  --brand-dark: #a0a0f5;
-  --brand-text: #1a1a4a;
-  --bg-base: #eaeafc;
-  --bg-alt: #f2f2fe;
-  --glass-bg: rgba(204, 204, 255, 0.35);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 8px 32px rgba(100, 100, 200, 0.15);
-  --text-primary: #1a1a3a;
-  --text-secondary: #3a3a6a;
-  --text-muted: #6a6a9a;
-  --card-hover: rgba(204, 204, 255, 0.6);
-  --chip-active-bg: #1a1a4a;
-  --chip-active-text: #ccccff;
-  --btn-primary-bg: #1a1a4a;
-  --btn-primary-text: #ccccff;
-  --input-bg: rgba(255, 255, 255, 0.55);
-  --scrollbar-thumb: #a0a0f5;
-}
-
-[data-theme="notgreen3"] {
-  --brand: #ffffcc;
-  --brand-dark: #e6e6a0;
-  --brand-text: #3a3a00;
-  --bg-base: #fefee8;
-  --bg-alt: #fefef2;
-  --glass-bg: rgba(255, 255, 204, 0.35);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 8px 32px rgba(180, 180, 80, 0.15);
-  --text-primary: #2a2a00;
-  --text-secondary: #5a5a20;
-  --text-muted: #8a8a50;
-  --card-hover: rgba(255, 255, 204, 0.6);
-  --chip-active-bg: #3a3a00;
-  --chip-active-text: #ffffcc;
-  --btn-primary-bg: #3a3a00;
-  --btn-primary-text: #ffffcc;
-  --input-bg: rgba(255, 255, 255, 0.55);
-  --scrollbar-thumb: #e6e6a0;
-}
-
-[data-theme="notgreen4"] {
-  --brand: #ffccff;
-  --brand-dark: #f5a0f5;
-  --brand-text: #4a004a;
-  --bg-base: #fceafc;
-  --bg-alt: #fef2fe;
-  --glass-bg: rgba(255, 204, 255, 0.35);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 8px 32px rgba(180, 80, 180, 0.15);
-  --text-primary: #3a003a;
-  --text-secondary: #6a206a;
-  --text-muted: #9a509a;
-  --card-hover: rgba(255, 204, 255, 0.6);
-  --chip-active-bg: #4a004a;
-  --chip-active-text: #ffccff;
-  --btn-primary-bg: #4a004a;
-  --btn-primary-text: #ffccff;
-  --input-bg: rgba(255, 255, 255, 0.55);
-  --scrollbar-thumb: #f5a0f5;
-}
-
-[data-theme="notgreen5"] {
-  --brand: #ccffff;
-  --brand-dark: #a0f0f5;
-  --brand-text: #003a4a;
-  --bg-base: #e8fcfe;
-  --bg-alt: #f2fefe;
-  --glass-bg: rgba(204, 255, 255, 0.35);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 8px 32px rgba(80, 180, 200, 0.15);
-  --text-primary: #002a3a;
-  --text-secondary: #205a6a;
-  --text-muted: #508a9a;
-  --card-hover: rgba(204, 255, 255, 0.6);
-  --chip-active-bg: #003a4a;
-  --chip-active-text: #ccffff;
-  --btn-primary-bg: #003a4a;
-  --btn-primary-text: #ccffff;
-  --input-bg: rgba(255, 255, 255, 0.55);
-  --scrollbar-thumb: #a0f0f5;
-}
-
-[data-theme="ultralight"] {
-  --brand: #ffffff;
-  --brand-dark: #e0e0e0;
-  --brand-text: #1a1a2e;
-  --bg-base: #f8f8fc;
-  --bg-alt: #ffffff;
-  --glass-bg: rgba(255, 255, 255, 0.5);
-  --glass-border: rgba(200, 200, 220, 0.5);
-  --glass-shadow: 0 8px 32px rgba(150, 150, 180, 0.12);
-  --text-primary: #1a1a2e;
-  --text-secondary: #4a4a6a;
-  --text-muted: #8a8aaa;
-  --card-hover: rgba(255, 255, 255, 0.8);
-  --chip-active-bg: #1a1a2e;
-  --chip-active-text: #ffffff;
-  --btn-primary-bg: #1a1a2e;
-  --btn-primary-text: #ffffff;
-  --input-bg: rgba(255, 255, 255, 0.7);
-  --scrollbar-thumb: #d0d0e0;
-}
-
-/* ── BASE ── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 html {
@@ -199,38 +36,242 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  font-family: var(--font-body);
-  background: linear-gradient(135deg, var(--bg-base) 0%, var(--bg-alt) 100%);
-  min-height: 100dvh;
-  color: var(--text-primary);
-  transition: background 0.4s ease, color 0.3s ease;
-  overflow-x: hidden;
+/* ---- brand colour tokens (7 swatches) ---- */
+:root,
+:root[data-color-theme="classic"] {
+  --brand: #ccffcc;
+  --brand-rgb: 204, 255, 204;
+}
+:root[data-color-theme="not-green-1"] { --brand: #ffcccc; --brand-rgb: 255, 204, 204; }
+:root[data-color-theme="not-green-2"] { --brand: #ccccff; --brand-rgb: 204, 204, 255; }
+:root[data-color-theme="not-green-3"] { --brand: #ffffcc; --brand-rgb: 255, 255, 204; }
+:root[data-color-theme="not-green-4"] { --brand: #ffccff; --brand-rgb: 255, 204, 255; }
+:root[data-color-theme="not-green-5"] { --brand: #ccffff; --brand-rgb: 204, 255, 255; }
+:root[data-color-theme="really-light-green"] { --brand: #ffffff; --brand-rgb: 255, 255, 255; }
+
+/* ---- light / dark surface tokens ---- */
+:root,
+:root[data-mode="light"] {
+  --bg: #eef2f0;
+  --surface: rgba(255, 255, 255, 0.55);
+  --surface-strong: rgba(255, 255, 255, 0.78);
+  --surface-border: rgba(255, 255, 255, 0.65);
+  --ink: #121815;
+  --muted: #5b665f;
+  --shadow: 0 10px 30px rgba(20, 40, 30, 0.10);
+  --brand-ink: #1f6b3d;
+  --ok: #0f7234;
+  --warn: #a24b08;
+  --busy: #627288;
+  --error: #b91c1c;
 }
 
-/* Animated background mesh */
-body::before {
-  content: '';
+:root[data-mode="dark"] {
+  --bg: #0c100e;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.11);
+  --surface-border: rgba(255, 255, 255, 0.14);
+  --ink: #eef2ef;
+  --muted: #9aa7a0;
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  --brand-ink: #bff5cf;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --busy: #94a3b8;
+  --error: #fa9696;
+}
+
+/* Same in both modes: brand tints are pale whatever the mode. */
+:root {
+  --on-brand: #121815;
+  /* Brand-derived fills. Any surface that tracked the brand swatch before
+     still tracks it, in both modes. Text on these is always --on-brand. */
+  --brand-fill: color-mix(in srgb, var(--brand) 55%, var(--surface-strong));
+  --brand-fill-strong: color-mix(in srgb, var(--brand) 75%, var(--surface-strong));
+  /* Secondary text on --surface-strong. Plain --muted only reaches 3.6:1
+     there in dark mode, since the strong surface lightens the backdrop. */
+  --muted-strong: color-mix(in srgb, var(--ink) 70%, transparent);
+  /* Card-level brand tint. Weak enough that --ink stays AA on top of it. */
+  --brand-tint: color-mix(in srgb, var(--brand) 14%, var(--surface));
+
+  --radius-card: 18px;
+  --radius-btn: 12px;
+  --radius-chip: 24px;
+}
+
+/* flat, static colour derived from theme, no gradients */
+body {
+  background-color: color-mix(in srgb, var(--brand) 10%, var(--bg));
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ---- glass primitive ---- */
+.glass {
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+/* ---- icon button (theme trigger, modal close) ---- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--surface-strong);
+  border: 1px solid var(--surface-border);
+  color: var(--ink);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.icon-btn:hover {
+  transform: translateY(-1px);
+  background: var(--brand-fill);
+  color: var(--on-brand);
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn.small { width: 34px; height: 34px; }
+.icon-btn.small svg { width: 16px; height: 16px; }
+
+/* ---- modal shell ---- */
+.modal-backdrop {
   position: fixed;
   inset: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 20% 30%, color-mix(in srgb, var(--brand) 40%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 60% at 80% 70%, color-mix(in srgb, var(--brand-dark) 30%, transparent) 0%, transparent 70%);
+  z-index: 250;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(10, 15, 12, 0.35);
+  padding: 12px;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
+}
+.modal-backdrop.hidden {
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  z-index: 0;
-  transition: background 0.4s ease;
+  transition: opacity 0.18s ease, visibility 0s linear 0.18s;
 }
 
-/* ── GLASSMORPHISM ── */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+@media (min-width: 640px) {
+  .modal-backdrop { align-items: center; }
 }
 
-/* ── SCROLLBAR ── */
+/* Scoped to .modal-backdrop so the app's own .modal (map, detail sheet)
+   keeps its existing sizing. */
+.modal-backdrop .modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface-strong);
+  animation: none;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease;
+}
+.modal-backdrop.hidden .modal {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-head h2 { font-size: 1.1rem; color: var(--brand-ink); }
+
+/* Section labels inside the modal: "Mode", "Brand colour". */
+.modal-section-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+body.modal-open { overflow: hidden; }
+
+/* ---- mode toggle ---- */
+.mode-toggle {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.mode-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  /* --muted only reaches 4.0:1 here: the toggle's --surface sits on the
+     modal's --surface-strong, so the two overlays stack. */
+  color: var(--muted-strong);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mode-btn svg { width: 16px; height: 16px; }
+.mode-btn.active {
+  background: var(--brand-fill);
+  color: var(--on-brand);
+}
+
+/* ---- swatch grid ---- */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  font-size: 0.78rem;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+/* Ringed in its own colour, plus a containment ring. On a light modal the
+   pale swatches reach only 1:1 against the surface on their own, so the
+   outer ring is what actually carries the active state, at 3.4:1. */
+.swatch.active {
+  border-color: var(--swatch-color);
+  box-shadow:
+    0 0 0 2px var(--swatch-color),
+    0 0 0 3px color-mix(in srgb, var(--ink) 50%, transparent);
+}
+.swatch-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--swatch-color);
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .swatch-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- scrollbar ---- */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -240,11 +281,11 @@ body::before {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
+  background: var(--brand-fill-strong);
   border-radius: 3px;
 }
 
-/* ── HEADER ── */
+/* ---- header ---- */
 .app-header {
   position: sticky;
   top: 0;
@@ -266,9 +307,8 @@ body::before {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-main);
   font-size: 1.4rem;
-  color: var(--text-primary);
+  color: var(--ink);
   letter-spacing: -0.3px;
 }
 
@@ -281,69 +321,28 @@ body::before {
   gap: 8px;
 }
 
-.icon-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-  transition: all 0.2s ease;
-  padding: 0;
-}
-
-.icon-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.icon-btn:hover {
-  background: var(--brand);
-  transform: scale(1.08);
-}
-
 .last-updated-bar {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 4px 20px 10px;
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .auto-refresh-indicator {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
-  animation: pulse-green 2s infinite;
-}
-
-@keyframes pulse-green {
-  0% {
-    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
-  }
-
-  70% {
-    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
-  }
+  background: var(--ok);
 }
 
 .auto-refresh-indicator.loading {
-  background: var(--amber);
-  animation: pulse-amber 0.8s infinite;
+  background: var(--warn);
+  animation: pulse-fade 0.8s infinite;
 }
 
-@keyframes pulse-amber {
+@keyframes pulse-fade {
 
   0%,
   100% {
@@ -355,7 +354,7 @@ body::before {
   }
 }
 
-/* ── MAIN ── */
+/* ---- main ---- */
 .app-main {
   position: relative;
   z-index: 1;
@@ -367,7 +366,7 @@ body::before {
   gap: 14px;
 }
 
-/* ── SEARCH SECTION ── */
+/* ---- search section ---- */
 .search-section {
   border-radius: var(--radius-card);
   padding: 16px;
@@ -394,7 +393,7 @@ body::before {
   left: 12px;
   width: 18px;
   height: 18px;
-  color: var(--text-muted);
+  color: var(--muted-strong);
   pointer-events: none;
 }
 
@@ -402,39 +401,40 @@ body::before {
   width: 100%;
   padding: 10px 36px 10px 40px;
   border-radius: var(--radius-btn);
-  border: 1px solid var(--glass-border);
-  background: var(--input-bg);
-  font-family: var(--font-body);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-strong);
   font-size: 0.9rem;
-  color: var(--text-primary);
+  color: var(--ink);
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 #search-input::placeholder {
-  color: var(--text-muted);
+  color: var(--muted-strong);
+  opacity: 1;
 }
 
 #search-input:focus {
-  border-color: var(--brand-dark);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 40%, transparent);
+  border-color: var(--brand-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 45%, transparent);
 }
 
 .clear-btn {
   position: absolute;
-  right: 10px;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 2px 4px;
-  border-radius: 4px;
+  right: 8px;
   display: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--muted-strong);
 }
 
+.clear-btn svg { width: 14px; height: 14px; }
+
 .clear-btn.visible {
-  display: block;
+  display: inline-flex;
 }
 
 .primary-btn {
@@ -443,13 +443,10 @@ body::before {
   gap: 6px;
   padding: 10px 16px;
   border-radius: var(--radius-btn);
-  border: none;
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
-  font-family: var(--font-main);
+  background: var(--brand-fill);
+  color: var(--on-brand);
   font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
 }
 
@@ -459,7 +456,7 @@ body::before {
 }
 
 .primary-btn:hover {
-  opacity: 0.85;
+  background: var(--brand-fill-strong);
   transform: translateY(-1px);
 }
 
@@ -478,13 +475,11 @@ body::before {
   gap: 6px;
   padding: 10px 14px;
   border-radius: var(--radius-btn);
-  border: 1.5px solid var(--glass-border);
-  background: var(--input-bg);
-  color: var(--text-primary);
-  font-family: var(--font-main);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--ink);
   font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   white-space: nowrap;
 }
 
@@ -494,11 +489,12 @@ body::before {
 }
 
 .outline-btn:hover {
-  background: var(--brand);
-  border-color: var(--brand-dark);
+  background: var(--brand-fill);
+  border-color: var(--brand-ink);
+  color: var(--on-brand);
 }
 
-/* ── AREA CHIPS ── */
+/* ---- area chips ---- */
 .area-chips-row {
   display: flex;
   align-items: center;
@@ -508,8 +504,7 @@ body::before {
 
 .chips-label {
   font-size: 0.75rem;
-  color: var(--text-muted);
-  font-family: var(--font-main);
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -522,26 +517,24 @@ body::before {
 .chip {
   padding: 5px 14px;
   border-radius: var(--radius-chip);
-  border: 1.5px solid var(--glass-border);
-  background: var(--input-bg);
-  color: var(--text-secondary);
-  font-family: var(--font-main);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--muted-strong);
   font-size: 0.8rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .chip:hover {
-  border-color: var(--brand-dark);
+  border-color: var(--brand-ink);
 }
 
 .chip.active {
-  background: var(--chip-active-bg);
-  color: var(--chip-active-text);
-  border-color: var(--chip-active-bg);
+  background: var(--brand-fill);
+  color: var(--on-brand);
+  border-color: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
-/* ── FILTERS ROW ── */
+/* ---- filters row ---- */
 .filters-row {
   display: flex;
   gap: 10px;
@@ -558,8 +551,7 @@ body::before {
 
 .filter-group label {
   font-size: 0.7rem;
-  color: var(--text-muted);
-  font-family: var(--font-main);
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -567,10 +559,9 @@ body::before {
 .filter-group select {
   padding: 7px 10px;
   border-radius: var(--radius-btn);
-  border: 1px solid var(--glass-border);
-  background: var(--input-bg);
-  color: var(--text-primary);
-  font-family: var(--font-body);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--ink);
   font-size: 0.85rem;
   cursor: pointer;
   outline: none;
@@ -578,20 +569,20 @@ body::before {
 }
 
 .filter-group select:focus {
-  border-color: var(--brand-dark);
+  border-color: var(--brand-ink);
 }
 
-/* ── INFO BANNER ── */
+/* ---- info banner ---- */
 .info-banner {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--brand) 30%, transparent);
-  border: 1px solid color-mix(in srgb, var(--brand-dark) 50%, transparent);
+  background: var(--brand-fill);
+  border: 1px solid var(--surface-border);
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  color: var(--on-brand);
   line-height: 1.4;
 }
 
@@ -602,7 +593,7 @@ body::before {
   margin-top: 1px;
 }
 
-/* ── STATS BAR ── */
+/* ---- stats bar ---- */
 .stats-bar {
   display: flex;
   gap: 8px;
@@ -612,34 +603,36 @@ body::before {
 .stat-pill {
   padding: 6px 14px;
   border-radius: var(--radius-chip);
-  font-family: var(--font-main);
   font-size: 0.82rem;
-  border: 1.5px solid var(--glass-border);
-  background: var(--glass-bg);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface);
   backdrop-filter: blur(8px);
-  color: var(--text-secondary);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--muted);
 }
 
+/* Status tints mix into --surface, the same base the neutral pill uses, not
+   into transparent: these pills sit straight on the page tint rather than on
+   a card, and a bare 14% tint there lands at 4.2:1 in light mode. */
 .stat-pill.green {
-  border-color: rgba(34, 197, 94, 0.4);
-  color: #16a34a;
-  background: rgba(34, 197, 94, 0.1);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, var(--surface));
 }
 
 .stat-pill.amber {
-  border-color: rgba(245, 158, 11, 0.4);
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.1);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface));
 }
 
 .stat-pill.red {
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #dc2626;
-  background: rgba(239, 68, 68, 0.1);
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 14%, var(--surface));
 }
 
 button.stat-pill {
-  cursor: pointer;
   transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
 }
 
@@ -653,7 +646,7 @@ button.stat-pill.active {
   font-weight: 700;
 }
 
-/* ── PAGINATION ── */
+/* ---- pagination ---- */
 .pagination-bar {
   display: flex;
   justify-content: center;
@@ -667,36 +660,39 @@ button.stat-pill.active {
   min-width: 36px;
   height: 36px;
   padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius-chip);
-  border: 1.5px solid var(--glass-border);
-  background: var(--glass-bg);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface);
   backdrop-filter: blur(8px);
-  color: var(--text-secondary);
-  font-family: var(--font-main);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--muted);
   font-size: 0.85rem;
-  cursor: pointer;
-  transition: transform 0.12s, background 0.12s;
+  transition: transform 0.12s, background 0.12s, color 0.12s;
 }
+
+.page-btn svg { width: 16px; height: 16px; }
 
 .page-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: var(--brand-dark);
-  color: var(--brand-text);
+  background: var(--brand-fill);
+  color: var(--on-brand);
 }
 
 .page-btn.active {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
-  border-color: var(--btn-primary-bg);
+  background: var(--brand-fill-strong);
+  color: var(--on-brand);
+  border-color: color-mix(in srgb, var(--ink) 25%, transparent);
   font-weight: 700;
 }
 
 .page-btn:disabled {
   opacity: 0.35;
-  cursor: default;
 }
 
-/* ── PERMISSION GATE ── */
+/* ---- permission gate ---- */
 .permission-gate {
   border-radius: var(--radius-card);
   padding: 48px 32px;
@@ -708,7 +704,7 @@ button.stat-pill.active {
 }
 
 .perm-icon {
-  font-size: 4rem;
+  color: var(--brand-ink);
   animation: bounce 2s infinite;
 }
 
@@ -725,33 +721,32 @@ button.stat-pill.active {
 }
 
 .permission-gate h2 {
-  font-family: var(--font-main);
   font-size: 1.4rem;
-  color: var(--text-primary);
+  color: var(--ink);
 }
 
 .permission-gate p {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 0.9rem;
   max-width: 320px;
   line-height: 1.5;
 }
 
-/* ── LOADING ── */
+/* ---- loading ---- */
 .loading-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
   padding: 60px 20px;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid color-mix(in srgb, var(--brand-dark) 30%, transparent);
-  border-top-color: var(--brand-dark);
+  border: 3px solid color-mix(in srgb, var(--brand-ink) 25%, transparent);
+  border-top-color: var(--brand-ink);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }
@@ -762,7 +757,7 @@ button.stat-pill.active {
   }
 }
 
-/* ── ERROR ── */
+/* ---- error ---- */
 .error-state {
   border-radius: var(--radius-card);
   padding: 40px;
@@ -774,40 +769,39 @@ button.stat-pill.active {
 }
 
 .error-icon {
-  font-size: 3rem;
+  color: var(--error);
 }
 
 .error-state p {
-  color: var(--text-secondary);
+  color: var(--muted);
 }
 
-/* ── CARDS GRID ── */
+/* ---- cards grid ---- */
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
 }
 
-/* ── CARPARK CARD ── */
+/* ---- carpark card ---- */
 .cp-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow);
   border-radius: var(--radius-card);
   padding: 16px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .cp-card:hover {
-  background: var(--card-hover);
+  background: var(--brand-tint);
   transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
 }
 
 .cp-card.full {
@@ -822,21 +816,19 @@ button.stat-pill.active {
 }
 
 .card-title {
-  font-family: var(--font-main);
   font-size: 0.95rem;
-  color: var(--text-primary);
+  color: var(--ink);
   line-height: 1.3;
   flex: 1;
 }
 
 .agency-badge {
   font-size: 0.65rem;
-  font-family: var(--font-main);
   padding: 3px 8px;
   border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: var(--input-bg);
-  color: var(--text-muted);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--muted-strong);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -846,14 +838,14 @@ button.stat-pill.active {
   align-items: center;
   gap: 6px;
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .meta-dot {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--text-muted);
+  background: var(--muted);
 }
 
 /* Availability section */
@@ -875,31 +867,30 @@ button.stat-pill.active {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: var(--text-secondary);
+  color: var(--muted);
 }
 
 .avail-count {
-  font-family: var(--font-main);
   font-size: 1.1rem;
   font-weight: 400;
 }
 
 .avail-count.green {
-  color: #16a34a;
+  color: var(--ok);
 }
 
 .avail-count.amber {
-  color: #b45309;
+  color: var(--warn);
 }
 
 .avail-count.red {
-  color: #dc2626;
+  color: var(--error);
 }
 
 .avail-bar-wrap {
   height: 6px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--brand-dark) 20%, transparent);
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
   overflow: hidden;
 }
 
@@ -910,15 +901,15 @@ button.stat-pill.active {
 }
 
 .avail-bar.green {
-  background: linear-gradient(90deg, #22c55e, #16a34a);
+  background: var(--ok);
 }
 
 .avail-bar.amber {
-  background: linear-gradient(90deg, #f59e0b, #d97706);
+  background: var(--warn);
 }
 
 .avail-bar.red {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
+  background: var(--error);
 }
 
 .card-footer {
@@ -926,21 +917,20 @@ button.stat-pill.active {
   align-items: center;
   justify-content: space-between;
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: var(--muted);
   padding-top: 4px;
-  border-top: 1px solid color-mix(in srgb, var(--glass-border) 60%, transparent);
+  border-top: 1px solid var(--surface-border);
 }
 
 .distance-tag {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-main);
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  color: var(--muted);
 }
 
-/* ── EMPTY STATE ── */
+/* ---- empty state ---- */
 .empty-state {
   border-radius: var(--radius-card);
   padding: 60px;
@@ -952,20 +942,21 @@ button.stat-pill.active {
 }
 
 .empty-icon {
-  font-size: 3rem;
+  color: var(--muted);
 }
 
 .empty-state p {
-  color: var(--text-secondary);
+  color: var(--muted);
 }
 
-/* ── MODALS ── */
+/* ---- app modals (map, detail sheet) ---- */
 .modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(10, 15, 12, 0.35);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -988,7 +979,7 @@ button.stat-pill.active {
 }
 
 .modal {
-  border-radius: 24px;
+  border-radius: 20px;
   width: 100%;
   max-width: 560px;
   max-height: 90dvh;
@@ -1015,16 +1006,15 @@ button.stat-pill.active {
   align-items: center;
   justify-content: space-between;
   padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .modal-header h2 {
-  font-family: var(--font-main);
   font-size: 1.1rem;
-  color: var(--text-primary);
+  color: var(--brand-ink);
 }
 
-/* ── MAP MODAL ── */
+/* ---- map modal ---- */
 .map-modal-inner {
   max-width: 800px;
 }
@@ -1040,8 +1030,10 @@ button.stat-pill.active {
   align-items: center;
   gap: 14px;
   font-size: 0.78rem;
-  color: var(--text-secondary);
-  border-top: 1px solid var(--glass-border);
+  /* Sits on the glass modal over the backdrop scrim, which lifts the
+     effective backdrop; plain --muted lands at 4.05:1 in light mode. */
+  color: var(--muted-strong);
+  border-top: 1px solid var(--surface-border);
   flex-wrap: wrap;
 }
 
@@ -1053,6 +1045,8 @@ button.stat-pill.active {
   margin-right: 4px;
 }
 
+/* Map pins are fixed-meaning accents: they sit on always-light OSM tiles,
+   so they do not follow the mode tokens. The legend matches the pins. */
 .legend-dot.green {
   background: #22c55e;
 }
@@ -1065,13 +1059,14 @@ button.stat-pill.active {
   background: #ef4444;
 }
 
-/* ── BOTTOM SHEET ── */
+/* ---- bottom sheet ---- */
 .bottom-sheet-overlay {
   position: fixed;
   inset: 0;
   z-index: 150;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(10, 15, 12, 0.3);
   backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   display: flex;
   align-items: flex-end;
   animation: fadeIn 0.2s ease;
@@ -1084,7 +1079,7 @@ button.stat-pill.active {
 .bottom-sheet {
   width: 100%;
   max-height: 75dvh;
-  border-radius: 24px 24px 0 0;
+  border-radius: 20px 20px 0 0;
   overflow-y: auto;
   padding: 12px 20px 32px;
   animation: sheetUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1104,7 +1099,7 @@ button.stat-pill.active {
   width: 40px;
   height: 4px;
   border-radius: 2px;
-  background: var(--text-muted);
+  background: var(--muted);
   margin: 0 auto 16px;
   opacity: 0.5;
 }
@@ -1116,9 +1111,8 @@ button.stat-pill.active {
 }
 
 .detail-name {
-  font-family: var(--font-main);
   font-size: 1.25rem;
-  color: var(--text-primary);
+  color: var(--ink);
 }
 
 .detail-badges {
@@ -1130,11 +1124,10 @@ button.stat-pill.active {
 .detail-badge {
   padding: 4px 12px;
   border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: var(--input-bg);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-strong);
   font-size: 0.78rem;
-  color: var(--text-secondary);
-  font-family: var(--font-main);
+  color: var(--muted-strong);
 }
 
 .detail-avail-grid {
@@ -1146,8 +1139,8 @@ button.stat-pill.active {
 .detail-avail-card {
   border-radius: 14px;
   padding: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--input-bg);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-strong);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1155,15 +1148,28 @@ button.stat-pill.active {
 
 .detail-avail-label {
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: var(--muted-strong);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .detail-avail-num {
-  font-family: var(--font-main);
   font-size: 1.8rem;
   line-height: 1;
+}
+
+.detail-avail-num.green { color: var(--ok); }
+.detail-avail-num.amber { color: var(--warn); }
+.detail-avail-num.red { color: var(--error); }
+
+.detail-avail-note {
+  font-size: 0.75rem;
+  color: var(--muted-strong);
+}
+
+.detail-avail-id {
+  font-size: 1.4rem;
+  color: var(--ink);
 }
 
 .detail-nav-row {
@@ -1181,26 +1187,31 @@ button.stat-pill.active {
   gap: 6px;
   padding: 11px 16px;
   border-radius: var(--radius-btn);
-  border: none;
-  font-family: var(--font-main);
   font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .nav-btn.primary {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
+  background: var(--brand-fill);
+  color: var(--on-brand);
+}
+
+.nav-btn.primary:hover {
+  background: var(--brand-fill-strong);
 }
 
 .nav-btn.secondary {
-  background: var(--input-bg);
-  color: var(--text-primary);
-  border: 1.5px solid var(--glass-border);
+  background: var(--surface-strong);
+  color: var(--ink);
+  border: 1.5px solid var(--surface-border);
+}
+
+.nav-btn.secondary:hover {
+  background: var(--brand-fill);
+  color: var(--on-brand);
 }
 
 .nav-btn:hover {
-  opacity: 0.85;
   transform: translateY(-1px);
 }
 
@@ -1209,73 +1220,18 @@ button.stat-pill.active {
   height: 16px;
 }
 
-/* ── THEME MODAL ── */
-.theme-modal-inner {
-  max-width: 420px;
-}
-
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  padding: 20px;
-  overflow-y: auto;
-}
-
-.theme-swatch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 8px;
-  border-radius: 16px;
-  border: 2px solid transparent;
-  background: var(--input-bg);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.theme-swatch:hover {
-  border-color: var(--brand-dark);
-  transform: scale(1.04);
-}
-
-.theme-swatch.active {
-  border-color: var(--btn-primary-bg);
-}
-
-.swatch-color {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--swatch);
-  border: 2px solid rgba(0, 0, 0, 0.08);
-}
-
-.swatch-white {
-  border: 2px solid #ddd;
-}
-
-.swatch-name {
-  font-family: var(--font-main);
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-  text-align: center;
-  line-height: 1.2;
-}
-
-/* ── SEARCH SUGGESTIONS ── */
+/* ---- search suggestions ---- */
 .search-suggestions {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
   z-index: 50;
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow);
   border-radius: var(--radius-btn);
   overflow: hidden;
 }
@@ -1284,9 +1240,9 @@ button.stat-pill.active {
   padding: 10px 14px;
   cursor: pointer;
   font-size: 0.85rem;
-  color: var(--text-primary);
-  border-bottom: 1px solid color-mix(in srgb, var(--glass-border) 50%, transparent);
-  transition: background 0.15s;
+  color: var(--ink);
+  border-bottom: 1px solid var(--surface-border);
+  transition: background 0.15s, color 0.15s;
 }
 
 .suggestion-item:last-child {
@@ -1294,10 +1250,11 @@ button.stat-pill.active {
 }
 
 .suggestion-item:hover {
-  background: var(--card-hover);
+  background: var(--brand-fill);
+  color: var(--on-brand);
 }
 
-/* ── UTILITY ── */
+/* ---- utility ---- */
 [hidden] {
   display: none !important;
 }
@@ -1306,7 +1263,7 @@ button.stat-pill.active {
   animation: spin 0.7s linear infinite;
 }
 
-/* ── RESPONSIVE ── */
+/* ---- responsive ---- */
 @media (max-width: 600px) {
   .search-row {
     flex-wrap: wrap;
@@ -1324,10 +1281,6 @@ button.stat-pill.active {
     grid-template-columns: 1fr;
   }
 
-  .theme-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .detail-avail-grid {
     grid-template-columns: 1fr;
   }
@@ -1337,19 +1290,19 @@ button.stat-pill.active {
   }
 }
 
-/* ── LEAFLET OVERRIDES ── */
+/* ---- leaflet overrides ---- */
 .leaflet-popup-content-wrapper {
-  background: var(--glass-bg) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: var(--glass-shadow) !important;
+  background: var(--surface) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  border: 1px solid var(--surface-border) !important;
+  box-shadow: var(--shadow) !important;
   border-radius: 14px !important;
-  color: var(--text-primary) !important;
-  font-family: var(--font-body) !important;
+  color: var(--ink) !important;
 }
 
 .leaflet-popup-tip {
-  background: var(--glass-bg) !important;
+  background: var(--surface) !important;
 }
 
 .leaflet-popup-content {
@@ -1357,34 +1310,45 @@ button.stat-pill.active {
 }
 
 .map-popup-name {
-  font-family: var(--font-main);
   font-size: 0.9rem;
   margin-bottom: 4px;
 }
 
 .map-popup-sub {
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .map-popup-avail {
-  font-family: var(--font-main);
   font-size: 1.1rem;
   margin-top: 6px;
 }
+
+.map-popup-avail.green { color: var(--ok); }
+.map-popup-avail.amber { color: var(--warn); }
+.map-popup-avail.red { color: var(--error); }
 
 .coffee-btn {
   text-decoration: none;
 }
 
-.coffee-btn svg {
-  width: 20px;
-  height: 20px;
-}
-
 .app-footer {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   padding: 16px;
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: var(--muted);
+}
+
+/* Fixed-meaning accent: the heart reads as a heart on every brand colour. */
+.footer-heart {
+  display: inline-flex;
+  color: #34c759;
+}
+
+.footer-heart svg {
+  width: 14px;
+  height: 14px;
 }

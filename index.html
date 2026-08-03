@@ -29,7 +29,17 @@
     <meta property="og:site_name" content="UwU Apps" />
     <meta property="og:description" content="Real-time Singapore carpark availability finder at your fingertips!" />
 
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Jua">
+    <script>
+        (function () {
+            var k = "sgcarparking";
+            var m = localStorage.getItem(k + ".mode") || "light";
+            var c = localStorage.getItem(k + ".colorTheme") || "classic";
+            document.documentElement.setAttribute("data-mode", m);
+            document.documentElement.setAttribute("data-color-theme", c);
+        })();
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/style.css">
     <meta name="theme-color" content="#ccffcc" />
 
@@ -70,18 +80,8 @@
                         <polyline points="23 4 23 10 17 10" />
                         <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>
                 </button>
-                <button class="icon-btn" id="btn-theme" title="Theme" aria-label="Change theme">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5" />
-                        <line x1="12" y1="1" x2="12" y2="3" />
-                        <line x1="12" y1="21" x2="12" y2="23" />
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                        <line x1="1" y1="12" x2="3" y2="12" />
-                        <line x1="21" y1="12" x2="23" y2="12" />
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+                <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme">
+                    <span data-icon="sun"></span>
                 </button>
             </div>
         </div>
@@ -103,7 +103,7 @@
                         <circle cx="11" cy="11" r="8" />
                         <line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
                     <input type="text" id="search-input" placeholder="Search area or address…" autocomplete="off" />
-                    <button class="clear-btn" id="btn-clear-search" title="Clear" aria-label="Clear search">✕</button>
+                    <button class="clear-btn" id="btn-clear-search" type="button" title="Clear" aria-label="Clear search"><span data-icon="close"></span></button>
                 </div>
                 <button class="primary-btn" id="btn-locate" title="Use my location">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -177,10 +177,10 @@
 
         <!-- Stats bar -->
         <div class="stats-bar" id="stats-bar">
-            <div class="stat-pill" id="stat-total">— carparks</div>
-            <button class="stat-pill green" id="stat-available">— available</button>
-            <button class="stat-pill amber" id="stat-limited">— limited</button>
-            <button class="stat-pill red" id="stat-full">— full</button>
+            <div class="stat-pill" id="stat-total">- carparks</div>
+            <button class="stat-pill green" id="stat-available">- available</button>
+            <button class="stat-pill amber" id="stat-limited">- limited</button>
+            <button class="stat-pill red" id="stat-full">- full</button>
         </div>
 
         <!-- Permission gate -->
@@ -224,7 +224,7 @@
         <div class="modal map-modal-inner glass">
             <div class="modal-header">
                 <h2>Map View</h2>
-                <button class="icon-btn" id="btn-close-map" aria-label="Close map">✕</button>
+                <button class="icon-btn small" id="btn-close-map" type="button" aria-label="Close map"><span data-icon="close"></span></button>
             </div>
             <div id="leaflet-map"></div>
             <div class="map-legend">
@@ -243,46 +243,6 @@
         </div>
     </div>
 
-    <!-- ── THEME MODAL ── -->
-    <div class="modal-overlay" id="theme-modal" hidden>
-        <div class="modal theme-modal-inner glass">
-            <div class="modal-header">
-                <h2>Choose Theme</h2>
-                <button class="icon-btn" id="btn-close-theme" aria-label="Close">✕</button>
-            </div>
-            <div class="theme-grid" id="theme-grid">
-                <button class="theme-swatch active" data-theme="classic" style="--swatch:#ccffcc">
-                    <span class="swatch-color"></span>
-                    <span class="swatch-name">Classic</span>
-                </button>
-                <button class="theme-swatch" data-theme="notgreen1" style="--swatch:#ffcccc">
-                    <span class="swatch-color"></span>
-                    <span class="swatch-name">Not Green 1</span>
-                </button>
-                <button class="theme-swatch" data-theme="notgreen2" style="--swatch:#ccccff">
-                    <span class="swatch-color"></span>
-                    <span class="swatch-name">Not Green 2</span>
-                </button>
-                <button class="theme-swatch" data-theme="notgreen3" style="--swatch:#ffffcc">
-                    <span class="swatch-color"></span>
-                    <span class="swatch-name">Not Green 3</span>
-                </button>
-                <button class="theme-swatch" data-theme="notgreen4" style="--swatch:#ffccff">
-                    <span class="swatch-color"></span>
-                    <span class="swatch-name">Not Green 4</span>
-                </button>
-                <button class="theme-swatch" data-theme="notgreen5" style="--swatch:#ccffff">
-                    <span class="swatch-color"></span>
-                    <span class="swatch-name">Not Green 5</span>
-                </button>
-                <button class="theme-swatch" data-theme="ultralight" style="--swatch:#ffffff">
-                    <span class="swatch-color swatch-white"></span>
-                    <span class="swatch-name">Really really light green</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -293,7 +253,9 @@
 
     <!-- App JS -->
     <script src="/lib/uwu-request-signing.js"></script>
-    <script src="/theme.js"></script>
+    <script src="/js/icons.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/theme.js"></script>
     <script src="/map.js"></script>
     <script src="/script.js"></script>
 
@@ -304,8 +266,29 @@
     </script>
 
     <footer class="app-footer">
-        <span>Made with ❤️ by Augy</span>
+        <span>Made with</span>
+        <span class="footer-heart" data-icon="heart" aria-label="love" role="img"></span>
+        <span>by Augy</span>
     </footer>
+
+    <!-- ── THEME MODAL ── -->
+    <div class="modal-backdrop hidden" id="themeModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+            <div class="modal-head">
+                <h2 id="themeModalTitle">Theme</h2>
+                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <p class="modal-section-label">Mode</p>
+            <div class="mode-toggle" id="modeToggle">
+                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span>Light</button>
+                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span>Dark</button>
+            </div>
+            <p class="modal-section-label">Brand colour</p>
+            <div class="swatch-grid" id="swatchGrid"></div>
+        </div>
+    </div>
 
 </body>
 
