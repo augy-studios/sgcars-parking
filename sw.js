@@ -1,4 +1,4 @@
-const CACHE = "sgcars-v3";
+const CACHE = "sgcars-v4";
 
 const ASSETS = [
   "/",
