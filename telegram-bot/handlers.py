@@ -43,6 +43,16 @@ USAGE_TIPS = (
 )
 
 
+def command_lines() -> list[str]:
+    """The command list as shown in /start and /help.
+
+    Each command is left as plain text on purpose. Telegram turns a bare
+    /command into a tappable link, and wrapping it in a code tag would take
+    that away and turn it into something you can only copy.
+    """
+    return [f"{esc(cmd)}{DOT}{esc(desc)}" for cmd, desc in COMMAND_HELP]
+
+
 class Bot:
     """Holds the shared clients and implements every handler."""
 
@@ -220,8 +230,7 @@ class Bot:
             return
 
         lines = [ABOUT, "", "<b>Commands</b>"]
-        lines += [f"<code>{esc(cmd)}</code>{DOT}{esc(desc)}"
-                  for cmd, desc in COMMAND_HELP]
+        lines += command_lines()
         lines += ["", USAGE_TIPS]
 
         buttons = [
@@ -236,8 +245,7 @@ class Bot:
 
     async def cmd_help(self, event) -> None:
         lines = ["<b>Commands</b>"]
-        lines += [f"<code>{esc(cmd)}</code>{DOT}{esc(desc)}"
-                  for cmd, desc in COMMAND_HELP]
+        lines += command_lines()
         lines += ["", USAGE_TIPS]
         buttons = [
             [Button.url("\U0001f17f Open the web app", self.config.webapp_url)],
