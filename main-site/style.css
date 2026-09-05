@@ -1352,3 +1352,296 @@ button.stat-pill.active {
   width: 14px;
   height: 14px;
 }
+
+/* ==========================================================================
+   FAVOURITES AND TELEGRAM SYNC
+   ========================================================================== */
+
+/* ---- star on a card ---- */
+.card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--muted);
+  transition: color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.fav-btn:hover {
+  color: var(--brand-ink);
+  background: var(--brand-fill);
+  transform: scale(1.06);
+}
+
+/* Saved uses the same fixed accent as the footer heart, so the state reads
+   the same on every brand colour. */
+.fav-btn.saved {
+  color: #f0a500;
+  border-color: color-mix(in srgb, #f0a500 45%, transparent);
+  background: color-mix(in srgb, #f0a500 14%, var(--surface-strong));
+}
+
+.fav-btn span[data-icon] {
+  display: inline-flex;
+}
+
+.fav-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---- saved filter pill ---- */
+.stat-pill.fav {
+  border-color: color-mix(in srgb, #f0a500 40%, transparent);
+  color: #b57500;
+  background: color-mix(in srgb, #f0a500 14%, var(--surface));
+}
+
+[data-mode="dark"] .stat-pill.fav {
+  color: #f5c451;
+}
+
+/* ---- detail sheet buttons ---- */
+.detail-nav-row + .detail-nav-row {
+  margin-top: 8px;
+}
+
+.nav-btn span[data-icon] {
+  display: inline-flex;
+}
+
+.nav-btn.saved {
+  background: color-mix(in srgb, #f0a500 18%, var(--surface-strong));
+  border: 1.5px solid color-mix(in srgb, #f0a500 45%, transparent);
+  color: var(--ink);
+}
+
+.nav-btn.saved:hover {
+  background: color-mix(in srgb, #f0a500 26%, var(--surface-strong));
+}
+
+/* ---- header sync button ---- */
+#syncBtn.is-linked {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+}
+
+/* ---- sync modal ---- */
+.sync-lead {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.sync-lead.muted,
+.sync-status .muted {
+  color: var(--muted);
+}
+
+.sync-lead.small {
+  font-size: 0.78rem;
+}
+
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface);
+}
+
+.sync-status strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.sync-status .muted {
+  font-size: 0.78rem;
+}
+
+.sync-status .sync-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--muted);
+}
+
+.sync-status.ok {
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+}
+
+.sync-status.ok .sync-dot {
+  background: var(--ok);
+}
+
+.sync-status.warn {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+}
+
+.sync-status.warn .sync-dot {
+  background: var(--warn);
+}
+
+.sync-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary-btn.full,
+.outline-btn.full {
+  width: 100%;
+  justify-content: center;
+}
+
+.outline-btn.danger {
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 45%, transparent);
+}
+
+.outline-btn.danger:hover {
+  background: color-mix(in srgb, var(--error) 12%, var(--surface));
+  color: var(--error);
+}
+
+.sync-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.sync-divider::before,
+.sync-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--surface-border);
+}
+
+.sync-code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.sync-code-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sync-code-row input:focus {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 1px;
+}
+
+.sync-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px;
+  margin: 0;
+  list-style: none;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface);
+  counter-reset: code;
+}
+
+.sync-codes li {
+  counter-increment: code;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sync-codes li::before {
+  content: counter(code) ".";
+  color: var(--muted);
+  font-size: 0.7rem;
+  min-width: 16px;
+}
+
+.sync-codes code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  user-select: all;
+  word-break: break-all;
+}
+
+@media (max-width: 380px) {
+  .sync-codes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sync-waiting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.spinner.small {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+.sync-deeplink {
+  color: var(--brand-ink);
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+
+.sync-note {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--surface-border);
+  color: var(--muted);
+}
+
+.sync-note.ok {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+}
+
+.sync-note.bad {
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+}

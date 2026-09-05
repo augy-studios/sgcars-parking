@@ -74,6 +74,9 @@
                         <line x1="14" y1="2" x2="14" y2="4"/>
                     </svg>
                 </a>
+                <button class="icon-btn" id="syncBtn" type="button" title="Sync favourites with Telegram" aria-label="Sync favourites with Telegram">
+                    <span data-icon="sync"></span>
+                </button>
                 <button class="icon-btn" id="btn-refresh" title="Refresh data" aria-label="Refresh">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
                         stroke-linejoin="round">
@@ -181,6 +184,7 @@
             <button class="stat-pill green" id="stat-available">- available</button>
             <button class="stat-pill amber" id="stat-limited">- limited</button>
             <button class="stat-pill red" id="stat-full">- full</button>
+            <button class="stat-pill fav" id="stat-fav" hidden>- saved</button>
         </div>
 
         <!-- Permission gate -->
@@ -255,6 +259,8 @@
     <script src="/js/icons.js"></script>
     <script src="/js/ui.js"></script>
     <script src="/js/theme.js"></script>
+    <script src="/js/favourites.js"></script>
+    <script src="/js/link.js"></script>
     <script src="/map.js"></script>
     <script src="/script.js"></script>
 
@@ -286,6 +292,19 @@
             </div>
             <p class="modal-section-label">Brand colour</p>
             <div class="swatch-grid" id="swatchGrid"></div>
+        </div>
+    </div>
+
+    <!-- ── TELEGRAM SYNC MODAL ── -->
+    <div class="modal-backdrop hidden" id="syncModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+            <div class="modal-head">
+                <h2 id="syncModalTitle">Favourites sync</h2>
+                <button class="icon-btn small" type="button" data-close-modal="syncModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <div id="syncBody"></div>
         </div>
     </div>
 

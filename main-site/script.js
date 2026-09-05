@@ -12,8 +12,18 @@
     let searchCenter = null; // { lat, lng } from geocode
     let mapOpen = false;
     let availFilter = null; // null | 'available' | 'limited' | 'full'
+    let favOnly = false;
     let currentPage = 1;
     const PAGE_SIZE = 50;
+
+    // Favourites live in js/favourites.js. Guard the calls so the page still
+    // works if that script fails to load.
+    const favs = () => window.Favourites || null;
+
+    function isFavourite(cp) {
+        const store = favs();
+        return Boolean(store && store.has(cp.CarParkID, cp.LotType));
+    }
 
     // Defer render to the next task so the browser can paint the interaction first (fixes INP)
     let renderPending = false;
@@ -203,6 +213,7 @@
             }
             if (lotTypeVal !== 'all' && cp.LotType !== lotTypeVal) return false;
             if (agencyVal !== 'all' && cp.Agency !== agencyVal) return false;
+            if (favOnly && !isFavourite(cp)) return false;
             return true;
         });
 
@@ -229,6 +240,11 @@
     }
 
     function renderAll() {
+        // Nothing has been fetched yet, so there is no list to be empty. The
+        // permission gate, the loader or the error state owns the page until
+        // the first fetch lands.
+        if (lastFetch === null) return;
+
         const baseList = getFilteredSorted();
 
         // Stats always reflect the full pre-availFilter list
@@ -248,6 +264,13 @@
         $id('stat-available').classList.toggle('active', availFilter === 'available');
         $id('stat-limited').classList.toggle('active', availFilter === 'limited');
         $id('stat-full').classList.toggle('active', availFilter === 'full');
+
+        // Saved pill only appears once there is something saved to filter to
+        const savedCount = favs() ? favs().count : 0;
+        const favPill = $id('stat-fav');
+        favPill.textContent = `${savedCount} saved`;
+        favPill.hidden = savedCount === 0 && !favOnly;
+        favPill.classList.toggle('active', favOnly);
 
         // Apply availFilter
         let list = baseList;
@@ -276,6 +299,7 @@
             frag.appendChild(card);
         });
         cardsGrid.appendChild(frag);
+        window.hydrateIcons(cardsGrid);
 
         renderPagination(currentPage, totalPages);
 
@@ -336,10 +360,19 @@
 
         // Availability bar: estimate capacity (not provided by API, use 999 as fallback)
         // We only show the lot count coloured since we don't have total capacity
+        const saved = isFavourite(cp);
         card.innerHTML = `
       <div class="card-header">
         <div class="card-title">${cp.Development || cp.CarParkID}</div>
-        <span class="agency-badge">${cp.Agency}</span>
+        <div class="card-header-right">
+          <span class="agency-badge">${cp.Agency}</span>
+          <button class="fav-btn${saved ? ' saved' : ''}" type="button"
+            aria-pressed="${saved}"
+            aria-label="${saved ? 'Remove from favourites' : 'Add to favourites'}"
+            title="${saved ? 'Remove from favourites' : 'Add to favourites'}">
+            <span data-icon="${saved ? 'star-filled' : 'star'}"></span>
+          </button>
+        </div>
       </div>
       <div class="card-meta">
         ${area}
@@ -361,17 +394,48 @@
     `;
 
         card.addEventListener('click', () => openDetail(cp));
+        card.querySelector('.fav-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavourite(cp);
+        });
         return card;
     }
 
+    // ── FAVOURITES ──
+    function toggleFavourite(cp) {
+        const store = favs();
+        if (!store) return;
+        store.toggle(cp);
+    }
+
+    window.toggleFavouriteById = function (carparkId, lotType) {
+        const cp = allCarparks.find(
+            (item) => item.CarParkID === carparkId && item.LotType === lotType
+        );
+        if (cp) toggleFavourite(cp);
+    };
+
+    // Redraw whenever the store changes, including a sync from another device
+    window.addEventListener('favourites:changed', () => {
+        scheduleRender();
+        if (!detailOverlay.hasAttribute('hidden') && currentDetail) {
+            openDetail(currentDetail);
+        }
+    });
+
     // ── DETAIL SHEET ──
+    let currentDetail = null;
+
     function openDetail(cp) {
+        currentDetail = cp;
         const lots = parseInt(cp.AvailableLots) || 0;
         const cls = availClass(lots);
         const coords = parseCoordsFromLocation(cp.Location);
         const dist = (userLat && userLng && coords) ?
             fmtDistance(haversineKm(userLat, userLng, coords.lat, coords.lng)) :
             '';
+        const saved = isFavourite(cp);
+        const name = (cp.Development || cp.CarParkID).replace(/'/g, "\\'");
 
         detailContent.innerHTML = `
       <div class="detail-name">${cp.Development || cp.CarParkID}</div>
@@ -393,12 +457,23 @@
           <div class="detail-avail-note">Updated ${lastFetch ? timeAgo(lastFetch) : 'recently'}</div>
         </div>
       </div>
-      ${coords ? `
       <div class="detail-nav-row">
-        <button class="nav-btn primary" onclick="openGoogleMaps(${coords.lat}, ${coords.lng}, '${(cp.Development || cp.CarParkID).replace(/'/g, "\\'")}')">
+        <button class="nav-btn ${saved ? 'saved' : 'secondary'}" onclick="toggleFavouriteById('${cp.CarParkID}', '${cp.LotType}')">
+          <span data-icon="${saved ? 'star-filled' : 'star'}"></span>
+          ${saved ? 'Saved' : 'Favourite'}
+        </button>
+        ${coords ? `
+        <button class="nav-btn primary" onclick="openNavChoice()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
           Navigate
-        </button>
+        </button>` : ''}
+      </div>
+      ${coords ? `
+      <div class="detail-nav-row" id="detail-nav-choice" hidden>
+        <button class="nav-btn secondary" onclick="openGoogleMaps(${coords.lat}, ${coords.lng}, '${name}')">Google Maps</button>
+        <button class="nav-btn secondary" onclick="openCitymapper(${coords.lat}, ${coords.lng}, '${name}')">Citymapper</button>
+      </div>
+      <div class="detail-nav-row">
         <button class="nav-btn secondary" onclick="openMapView(${coords.lat}, ${coords.lng})">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
           View on Map
@@ -407,6 +482,7 @@
       ` : ''}
     `;
 
+        window.hydrateIcons(detailContent);
         detailOverlay.removeAttribute('hidden');
     }
 
@@ -415,6 +491,18 @@
         // Prefer maps app deep link, fallback to browser maps
         const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${query}&travelmode=driving`;
         window.open(url, '_blank');
+    };
+
+    window.openCitymapper = function (lat, lng, name) {
+        const url = `https://citymapper.com/directions?endcoord=${lat}%2C${lng}`
+            + `&endname=${encodeURIComponent(name)}`;
+        window.open(url, '_blank');
+    };
+
+    // Navigate reveals the app choice rather than picking one for the user
+    window.openNavChoice = function () {
+        const row = $id('detail-nav-choice');
+        if (row) row.hidden = !row.hidden;
     };
 
     window.openMapView = function (lat, lng) {
@@ -473,6 +561,13 @@
             currentPage = 1;
             scheduleRender();
         });
+    });
+
+    // ── SAVED FILTER PILL ──
+    $id('stat-fav').addEventListener('click', () => {
+        favOnly = !favOnly;
+        currentPage = 1;
+        scheduleRender();
     });
 
     document.querySelectorAll('.chip').forEach(chip => {

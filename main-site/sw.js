@@ -1,4 +1,4 @@
-const CACHE = "sgcars-v4";
+const CACHE = "sgcars-v5";
 
 const ASSETS = [
   "/",
@@ -9,6 +9,8 @@ const ASSETS = [
   "/js/theme.js",
   "/js/icons.js",
   "/js/ui.js",
+  "/js/favourites.js",
+  "/js/link.js",
   "/manifest.json",
   "/favicon.ico",
   "/SCPH-main.png",
@@ -36,7 +38,20 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// The sync endpoints are polled and must never be answered from the cache,
+// otherwise the page keeps reading a stale link state. Carpark availability
+// still uses the cache so the app opens with something while offline.
+function isLiveOnly(url) {
+  return url.pathname.startsWith("/api/") && url.pathname !== "/api/carparks";
+}
+
 self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+
+  if (event.request.method !== "GET" || isLiveOnly(url)) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetched = fetch(event.request).then((response) => {
