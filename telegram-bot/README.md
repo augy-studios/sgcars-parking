@@ -39,7 +39,7 @@ You do not need a command for the two most common things:
 - **Share your location** in the chat and the bot lists the closest carparks.
 
 Every carpark comes with three buttons. **Favourite** saves it, **Navigate**
-opens a choice of Google Maps or Citymapper, and **Alert me** watches it for
+turns into a choice of Google Maps or Waze, and **Alert me** watches it for
 you.
 
 ---

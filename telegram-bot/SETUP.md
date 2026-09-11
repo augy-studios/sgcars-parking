@@ -239,8 +239,8 @@ Run through this once. It touches every moving part.
 3. **Share a location.** Use the paperclip, then Location. You should get the
    closest carparks with distances.
 4. **Save one.** Tap **Favourite** on any result, then send `/fav`.
-5. **Navigate.** Tap **Navigate** and check both Google Maps and Citymapper
-   open.
+5. **Navigate.** Tap **Navigate**; it should turn into **Google Maps** and
+   **Waze** buttons. Check both open.
 6. **Link a browser.** On the site, open the sync button in the header, choose
    **Link Telegram**, press Start in Telegram, and watch the page switch to
    synced mode. The carpark you saved in step 4 should be starred on the site.

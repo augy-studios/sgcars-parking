@@ -14,7 +14,6 @@ from __future__ import annotations
 import html
 import time
 from typing import Any, Sequence
-from urllib.parse import quote
 
 from telethon import Button
 
@@ -125,21 +124,17 @@ def google_maps_url(lat: float, lng: float) -> str:
     )
 
 
-def citymapper_url(lat: float, lng: float, name: str) -> str:
-    return (
-        "https://citymapper.com/directions"
-        f"?endcoord={lat}%2C{lng}&endname={quote(name)}"
-    )
+def waze_url(lat: float, lng: float) -> str:
+    return f"https://waze.com/ul?ll={lat}%2C{lng}&navigate=yes"
 
 
 def navigation_buttons(row: Any) -> list:
     lat, lng = row["lat"], row["lng"]
     if lat is None or lng is None:
         return []
-    name = carpark_title(row)
     return [
         Button.url("\U0001f5fa Google Maps", google_maps_url(lat, lng)),
-        Button.url("\U0001f687 Citymapper", citymapper_url(lat, lng, name)),
+        Button.url("\U0001f697 Waze", waze_url(lat, lng)),
     ]
 
 
@@ -147,19 +142,19 @@ def carpark_buttons(row: Any, owner_id: int, *, is_favourite: bool,
                     has_alert: bool, expanded_nav: bool = False,
                     back_action: str | None = None,
                     back_payload: dict | None = None) -> list[list]:
-    """Favourite, Navigate and Alert controls for a single carpark."""
+    """Favourite, Navigate and Alert controls for a single carpark.
+
+    Tapping Navigate swaps that button, in place, for Google Maps and Waze.
+    """
     key = {"carpark_id": row["carpark_id"], "lot_type": row["lot_type"]}
     fav_label = "⭐ Saved" if is_favourite else "☆ Favourite"
-    rows = [[
-        inline(fav_label, "fav_toggle", key, owner_id),
-        inline("\U0001f9ed Navigate", "nav", key, owner_id),
-    ]]
+    top_row = [inline(fav_label, "fav_toggle", key, owner_id)]
     if expanded_nav:
         nav = navigation_buttons(row)
-        if nav:
-            rows.append(nav)
-        else:
-            rows.append([inline("No coordinates on file", "noop", {}, owner_id)])
+        top_row.extend(nav or [inline("No coordinates on file", "noop", {}, owner_id)])
+    else:
+        top_row.append(inline("\U0001f9ed Navigate", "nav", key, owner_id))
+    rows = [top_row]
     alert_label = "\U0001f515 Stop alert" if has_alert else "\U0001f514 Alert me"
     alert_row = [inline(alert_label, "alert_toggle", key, owner_id)]
     if back_action:

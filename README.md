@@ -35,7 +35,7 @@ and they run.
 - Interactive map with clustered, colour coded pins
 - Filters for area, lot type, agency and availability
 - Save carparks and filter to just those
-- Navigate with a choice of Google Maps or Citymapper
+- Navigate with a choice of Google Maps or Waze
 - Seven brand colours, light and dark
 - Installable on iOS and Android, and usable offline for what it has cached
 
