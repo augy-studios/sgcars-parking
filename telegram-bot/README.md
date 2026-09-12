@@ -198,7 +198,8 @@ website.
 | `supabase_api.py` | PostgREST calls for the state the website shares |
 | `datamall.py` | LTA DataMall paging and Nominatim geocoding |
 | `codes.py` | Backup code generation and hashing |
-| `render.py` | `send_rich_message` and all message formatting |
+| `render.py` | The `Rich` message builder and all message formatting |
+| `reply.py` | Sends and edits Telegram Rich Messages through the raw TL requests |
 | `handlers.py` | Commands, free text, locations, callbacks |
 | `scheduler.py` | The job loop |
 

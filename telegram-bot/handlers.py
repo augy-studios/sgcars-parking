@@ -11,7 +11,8 @@ import codes as backup_codes
 import render
 import storage
 from datamall import haversine_km
-from render import DOT, esc, inline, send_rich_message
+from render import CARPARK_COLUMNS, DOT, Rich, escape_md, inline
+from reply import edit_rich_message, send_rich_message
 from supabase_api import SupabaseError
 
 log = logging.getLogger(__name__)
@@ -30,27 +31,34 @@ COMMAND_HELP = [
 
 ABOUT = (
     "I watch live carpark availability across Singapore and keep your saved "
-    "carparks in step with the web app.\n\n"
+    "carparks in step with the web app."
+)
+
+COVERAGE = (
     "Availability comes straight from LTA DataMall and refreshes every minute. "
     "HDB carparks are island wide. LTA and URA carparks cover Orchard, Marina, "
     "HarbourFront and Jurong Lake District."
 )
 
-USAGE_TIPS = (
-    "<b>Without any command</b>\n"
-    "Send a carpark code, a building name or a road name and I will look it up.\n"
-    "Share your location and I will list the closest carparks to you."
-)
+USAGE_TIPS = [
+    "Send a carpark code, a building name or a road name and I will look it up.",
+    "Share your location and I will list the closest carparks to you.",
+]
 
 
-def command_lines() -> list[str]:
-    """The command list as shown in /start and /help.
+def command_rows() -> list[list[str]]:
+    """The command list as table rows for /start and /help.
 
     Each command is left as plain text on purpose. Telegram turns a bare
-    /command into a tappable link, and wrapping it in a code tag would take
+    /command into a tappable link, and wrapping it in code markup would take
     that away and turn it into something you can only copy.
     """
-    return [f"{esc(cmd)}{DOT}{esc(desc)}" for cmd, desc in COMMAND_HELP]
+    return [[cmd, desc] for cmd, desc in COMMAND_HELP]
+
+
+def usage_section(doc: Rich) -> Rich:
+    doc.heading("Without any command", 2)
+    return doc.bullets(USAGE_TIPS)
 
 
 class Bot:
@@ -88,6 +96,13 @@ class Bot:
             getattr(user, "username", None), getattr(user, "first_name", None),
         )
 
+    async def _deliver(self, event, rich: dict, buttons=None, edit=None) -> None:
+        """Send a rich message, or redraw the message a callback came from."""
+        if edit is not None:
+            await edit_rich_message(self.client, edit, rich, buttons)
+        else:
+            await send_rich_message(self.client, event.chat_id, rich, buttons)
+
     async def _favourite_keys(self, telegram_user_id: int) -> set[tuple[str, str]]:
         try:
             rows = await self.sb.list_favourites(telegram_user_id)
@@ -112,38 +127,40 @@ class Bot:
         scored.sort(key=lambda pair: pair[1])
         return scored[:limit]
 
-    async def _result_list(self, event, rows: list[tuple[Any, float | None]],
-                           title: str, footer: str | None = None,
-                           edit=None) -> None:
-        """Render a set of carparks with a button to open each one."""
-        uid = event.sender_id
-        favourites = await self._favourite_keys(uid)
-        updated = storage.carparks_updated_at()
-
-        blocks, buttons = [], []
-        for row, distance in rows:
-            key = (str(row["carpark_id"]).upper(), str(row["lot_type"]).upper())
-            star = "⭐ " if key in favourites else ""
-            blocks.append(star + render.carpark_block(row, distance, updated))
-            label = render.carpark_title(row)
-            if len(label) > 26:
-                label = label[:25].rstrip() + "…"
-            buttons.append([inline(
-                f"{star or '☆ '}{label}", "show",
-                {"carpark_id": row["carpark_id"], "lot_type": row["lot_type"]}, uid,
-            )])
-
-        await send_rich_message(
-            self.client, event.chat_id, "\n\n".join(blocks), title=title,
-            footer=footer, buttons=buttons, edit=edit,
+    @staticmethod
+    def _open_button(row: Any, owner_id: int, starred: bool = True):
+        star = "⭐ " if starred else "☆ "
+        return inline(
+            star + render.short_label(render.carpark_title(row)), "show",
+            {"carpark_id": row["carpark_id"], "lot_type": row["lot_type"]}, owner_id,
         )
 
-    async def _show_carpark(self, event, carpark_id: str, lot_type: str,
-                            expanded_nav: bool = False, edit=None) -> bool:
-        row = storage.get_carpark(carpark_id, lot_type)
-        if row is None:
-            return False
-        uid = event.sender_id
+    # ── views ───────────────────────────────────────────────────────────────
+
+    async def build_result_list(self, uid: int, rows: list[tuple[Any, float | None]],
+                                title: str, footer: str | None = None
+                                ) -> tuple[dict, list]:
+        """A table of carparks with a button to open each one."""
+        favourites = await self._favourite_keys(uid)
+        with_distance = any(distance is not None for _, distance in rows)
+        headers = [*CARPARK_COLUMNS, *(["Away"] if with_distance else [])]
+
+        table, buttons = [], []
+        for row, distance in rows:
+            key = (str(row["carpark_id"]).upper(), str(row["lot_type"]).upper())
+            starred = key in favourites
+            table.append(render.carpark_row(row, distance, starred, with_distance))
+            buttons.append([self._open_button(row, uid, starred)])
+
+        doc = Rich(title).table(headers, table)
+        notes = [f"Updated {render.time_ago(storage.carparks_updated_at())}."]
+        if footer:
+            notes.append(footer)
+        doc.footer(" ".join(notes))
+        return doc.build(), buttons
+
+    async def build_carpark(self, uid: int, row: Any, expanded_nav: bool = False
+                            ) -> tuple[dict, list]:
         favourites = await self._favourite_keys(uid)
         key = (str(row["carpark_id"]).upper(), str(row["lot_type"]).upper())
         buttons = render.carpark_buttons(
@@ -152,11 +169,22 @@ class Bot:
             has_alert=storage.has_alert(uid, row["carpark_id"], row["lot_type"]),
             expanded_nav=expanded_nav,
         )
-        await send_rich_message(
-            self.client, event.chat_id,
-            render.carpark_block(row, None, storage.carparks_updated_at()),
-            buttons=buttons, edit=edit,
-        )
+        doc = render.carpark_card(Rich(), row, None, storage.carparks_updated_at())
+        return doc.build(), buttons
+
+    async def _result_list(self, event, rows: list[tuple[Any, float | None]],
+                           title: str, footer: str | None = None,
+                           edit=None) -> None:
+        rich, buttons = await self.build_result_list(event.sender_id, rows, title, footer)
+        await self._deliver(event, rich, buttons, edit)
+
+    async def _show_carpark(self, event, carpark_id: str, lot_type: str,
+                            expanded_nav: bool = False, edit=None) -> bool:
+        row = storage.get_carpark(carpark_id, lot_type)
+        if row is None:
+            return False
+        rich, buttons = await self.build_carpark(event.sender_id, row, expanded_nav)
+        await self._deliver(event, rich, buttons, edit)
         return True
 
     # ── message router ──────────────────────────────────────────────────────
@@ -184,17 +212,15 @@ class Bot:
                 await self.search(event, text)
         except SupabaseError:
             log.exception("Supabase call failed")
-            await send_rich_message(
-                self.client, event.chat_id,
+            await self._deliver(event, Rich("Sync is unavailable").para(
                 "The sync service did not answer just now. Your carpark lookups "
-                "still work, so please try the sync part again in a moment.",
-                title="Sync is unavailable",
-            )
+                "still work, so please try the sync part again in a moment."
+            ).build())
         except Exception:
             log.exception("Handler crashed on %r", text[:80])
-            await send_rich_message(
-                self.client, event.chat_id,
+            await event.respond(
                 "Something went wrong on my side. Please try that again.",
+                parse_mode=None,
             )
 
     async def _dispatch(self, command: str, argument: str, event) -> None:
@@ -214,10 +240,10 @@ class Bot:
         }
         handler = handlers.get(command)
         if handler is None:
-            await send_rich_message(
-                self.client, event.chat_id,
-                f"I do not know the command <code>{esc('/' + command)}</code>. "
+            await event.respond(
+                f"I do not know the command /{command}. "
                 "Send /help to see everything I can do.",
+                parse_mode=None,
             )
             return
         await handler(event)
@@ -229,76 +255,71 @@ class Bot:
             await self.consume_link_token(event, argument)
             return
 
-        lines = [ABOUT, "", "<b>Commands</b>"]
-        lines += command_lines()
-        lines += ["", USAGE_TIPS]
+        doc = Rich("SG Car Parking Finder").para(ABOUT).para(COVERAGE)
+        doc.heading("Commands", 2).table(["Command", "What it does"], command_rows())
+        usage_section(doc)
 
         buttons = [
             [Button.url("\U0001f17f Open the web app", self.config.webapp_url)],
             [Button.url("☕ Buy Augy a coffee", self.config.donation_url)],
             [inline("⭐ My favourites", "fav_list", {}, event.sender_id)],
         ]
-        await send_rich_message(
-            self.client, event.chat_id, "\n".join(lines),
-            title="SG Car Parking Finder", buttons=buttons,
-        )
+        await self._deliver(event, doc.build(), buttons)
 
     async def cmd_help(self, event) -> None:
-        lines = ["<b>Commands</b>"]
-        lines += command_lines()
-        lines += ["", USAGE_TIPS]
+        doc = Rich("How to use me")
+        doc.heading("Commands", 2).table(["Command", "What it does"], command_rows())
+        usage_section(doc)
         buttons = [
             [Button.url("\U0001f17f Open the web app", self.config.webapp_url)],
             [Button.url("☕ Buy Augy a coffee", self.config.donation_url)],
         ]
-        await send_rich_message(
-            self.client, event.chat_id, "\n".join(lines), title="How to use me",
-            buttons=buttons,
-        )
+        await self._deliver(event, doc.build(), buttons)
 
     async def cmd_link(self, event) -> None:
         uid = event.sender_id
         sessions = await self.sb.list_sessions(uid)
         favourites = await self.sb.list_favourites(uid)
 
+        doc = Rich("Sync your favourites")
         if sessions:
-            body = (
-                f"You have <b>{len(sessions)}</b> browser session"
+            doc.para(
+                f"You have **{len(sessions)}** browser session"
                 f"{'s' if len(sessions) != 1 else ''} linked and "
-                f"<b>{len(favourites)}</b> saved carpark"
-                f"{'s' if len(favourites) != 1 else ''} in sync.\n\n"
+                f"**{len(favourites)}** saved carpark"
+                f"{'s' if len(favourites) != 1 else ''} in sync."
+            ).para(
                 "To add another device, open the web app on it and choose "
                 "Link Telegram. Every linked device shares the same favourites."
             )
         else:
-            body = (
+            doc.para(
                 "Linking is started from the web app so that the browser you "
-                "want to sync is the one that gets connected.\n\n"
-                "<b>1.</b> Open the web app on the device you want to sync.\n"
-                "<b>2.</b> Open the settings menu and choose Link Telegram.\n"
-                "<b>3.</b> Tap the link it gives you and I will finish the job.\n\n"
+                "want to sync is the one that gets connected."
+            ).numbered([
+                "Open the web app on the device you want to sync.",
+                "Open the settings menu and choose Link Telegram.",
+                "Tap the link it gives you and I will finish the job.",
+            ]).para(
                 "Favourites already saved on that device and any saved here are "
                 "merged together, with no duplicates."
             )
         buttons = [[Button.url("\U0001f517 Open the web app", self.config.webapp_url)]]
         if sessions:
             buttons.append([inline("Remove the link", "unlink_prompt", {}, uid)])
-        await send_rich_message(
-            self.client, event.chat_id, body, title="Sync your favourites",
-            buttons=buttons,
-        )
+        await self._deliver(event, doc.build(), buttons)
 
     async def consume_link_token(self, event, token: str) -> None:
         uid = event.sender_id
         row = await self.sb.claim_link_token(token.strip(), uid)
         if row is None:
-            await send_rich_message(
-                self.client, event.chat_id,
+            doc = Rich("Link expired").para(
                 "That link is no longer valid. Links expire after a short while "
-                "and can only be used once. Please start again from the web app.",
-                title="Link expired",
-                buttons=[[Button.url("Open the web app", self.config.webapp_url)]],
+                "and can only be used once. Please start again from the web app."
             )
+            await self._deliver(event, doc.build(), [
+                [Button.url("Open the web app", self.config.webapp_url)],
+            ])
             return
 
         incoming = row.get("pending_favourites") or []
@@ -307,17 +328,16 @@ class Bot:
         total = len(await self.sb.list_favourites(uid))
         sessions = len(await self.sb.list_sessions(uid))
 
-        body = (
-            "This device now shares your favourites with Telegram.\n\n"
-            f"Carried over from the browser{DOT}<b>{merged}</b> new\n"
-            f"Total saved carparks{DOT}<b>{total}</b>\n"
-            f"Linked devices{DOT}<b>{sessions}</b>"
-        )
-        await send_rich_message(
-            self.client, event.chat_id, body, title="Linked",
-            footer="Favourites you save here appear on every linked device.",
-            buttons=[[inline("⭐ View my favourites", "fav_list", {}, uid)]],
-        )
+        doc = Rich("Linked").para(
+            "This device now shares your favourites with Telegram."
+        ).table(["Summary", "Count"], [
+            ["Carried over from the browser", f"{merged} new"],
+            ["Total saved carparks", total],
+            ["Linked devices", sessions],
+        ]).footer("Favourites you save here appear on every linked device.")
+        await self._deliver(event, doc.build(), [
+            [inline("⭐ View my favourites", "fav_list", {}, uid)],
+        ])
 
     async def cmd_unlink(self, event) -> None:
         await self._unlink_prompt(event)
@@ -327,17 +347,17 @@ class Bot:
         sessions = await self.sb.list_sessions(uid)
         favourites = await self.sb.list_favourites(uid)
         if not sessions:
-            await send_rich_message(
-                self.client, event.chat_id,
-                "No browser sessions are linked to this account right now.",
-                title="Nothing to unlink", edit=edit,
+            doc = Rich("Nothing to unlink").para(
+                "No browser sessions are linked to this account right now."
             )
+            await self._deliver(event, doc.build(), edit=edit)
             return
-        body = (
-            f"<b>{len(sessions)}</b> browser session"
+        doc = Rich("Remove the link").para(
+            f"**{len(sessions)}** browser session"
             f"{'s are' if len(sessions) != 1 else ' is'} linked to you, sharing "
-            f"<b>{len(favourites)}</b> saved carpark"
-            f"{'s' if len(favourites) != 1 else ''}.\n\n"
+            f"**{len(favourites)}** saved carpark"
+            f"{'s' if len(favourites) != 1 else ''}."
+        ).para(
             "Removing the link stops the sync. Choose whether your saved "
             "carparks should stay on the server for later, or go away with it."
         )
@@ -347,29 +367,21 @@ class Bot:
             [inline("Unlink and delete everything", "unlink_do", {"wipe": 1}, uid)],
             [inline("Cancel", "dismiss", {}, uid)],
         ]
-        await send_rich_message(
-            self.client, event.chat_id, body, title="Remove the link",
-            buttons=buttons, edit=edit,
-        )
+        await self._deliver(event, doc.build(), buttons, edit)
 
-    async def cmd_fav(self, event, edit=None) -> None:
-        uid = event.sender_id
+    async def build_fav_list(self, uid: int) -> tuple[dict, list]:
         rows = await self.sb.list_favourites(uid)
         if not rows:
-            await send_rich_message(
-                self.client, event.chat_id,
-                "You have not saved any carparks yet.\n\n"
+            doc = Rich("No favourites yet").para(
+                "You have not saved any carparks yet."
+            ).para(
                 "Send me a carpark code or a place name, then tap Favourite on "
                 "the result. Anything you save on a linked device shows up here "
-                "as well.",
-                title="No favourites yet",
-                buttons=[[Button.url("Open the web app", self.config.webapp_url)]],
-                edit=edit,
+                "as well."
             )
-            return
+            return doc.build(), [[Button.url("Open the web app", self.config.webapp_url)]]
 
-        updated = storage.carparks_updated_at()
-        blocks, buttons = [], []
+        table, buttons = [], []
         missing = 0
         for item in rows:
             cached = storage.get_carpark(
@@ -378,82 +390,69 @@ class Bot:
             if cached is None:
                 missing += 1
                 continue
-            blocks.append(render.carpark_block(cached, None, updated))
-            label = render.carpark_title(cached)
-            if len(label) > 26:
-                label = label[:25].rstrip() + "…"
-            buttons.append([inline(
-                f"⭐ {label}", "show",
-                {"carpark_id": cached["carpark_id"], "lot_type": cached["lot_type"]},
-                uid,
-            )])
+            table.append(render.carpark_row(cached))
+            buttons.append([self._open_button(cached, uid)])
 
-        if not blocks:
-            blocks.append(
+        doc = Rich(f"Your favourites ({len(rows)})")
+        if table:
+            doc.table(list(CARPARK_COLUMNS), table)
+        else:
+            doc.para(
                 "Your saved carparks are not in the current availability feed. "
                 "They may be outside the covered areas at the moment."
             )
-        footer = None
+        notes = [f"Updated {render.time_ago(storage.carparks_updated_at())}."]
         if missing:
-            footer = f"{missing} saved carpark(s) are not reporting availability now."
+            notes.append(f"{missing} saved carpark(s) are not reporting availability now.")
+        doc.footer(" ".join(notes))
         buttons.append([inline("\U0001f504 Refresh", "fav_list", {}, uid)])
+        return doc.build(), buttons
 
-        await send_rich_message(
-            self.client, event.chat_id, "\n\n".join(blocks),
-            title=f"Your favourites ({len(rows)})", footer=footer,
-            buttons=buttons, edit=edit,
-        )
+    async def cmd_fav(self, event, edit=None) -> None:
+        rich, buttons = await self.build_fav_list(event.sender_id)
+        await self._deliver(event, rich, buttons, edit)
 
-    async def cmd_alerts(self, event, edit=None) -> None:
-        uid = event.sender_id
+    def build_alert_list(self, uid: int) -> tuple[dict, list]:
         rows = storage.list_alerts(uid)
         if not rows:
-            await send_rich_message(
-                self.client, event.chat_id,
-                "You have no alerts set.\n\n"
+            doc = Rich("No alerts set").para(
+                "You have no alerts set."
+            ).para(
                 "Open any carpark and tap Alert me. I will send one message as "
                 "soon as it has lots free again, then stay quiet until it fills "
-                "up and frees up once more.",
-                title="No alerts set",
-                buttons=[[inline("⭐ My favourites", "fav_list", {}, uid)]],
-                edit=edit,
+                "up and frees up once more."
             )
-            return
+            return doc.build(), [[inline("⭐ My favourites", "fav_list", {}, uid)]]
 
-        lines, buttons = [], []
+        table, buttons = [], []
         for row in rows:
             cached = storage.get_carpark(row["carpark_id"], row["lot_type"])
             lots = int(cached["available_lots"]) if cached is not None else None
             name = row["development"] or row["carpark_id"]
-            state = f"{lots} lots free now" if lots is not None else "no live data"
-            lines.append(
-                f"\U0001f514 <b>{esc(name)}</b>\n"
-                f"Tell me when at least <b>{row['threshold']}</b> lot"
-                f"{'s are' if row['threshold'] != 1 else ' is'} free"
-                f"{DOT}{esc(state)}"
-            )
-            label = name if len(name) <= 22 else name[:21].rstrip() + "…"
+            state = f"{lots} free now" if lots is not None else "no live data"
+            table.append(["\U0001f514", name, f"{row['threshold']}+ lots", state])
             buttons.append([inline(
-                f"\U0001f515 Stop {label}", "alert_toggle",
+                f"\U0001f515 Stop {render.short_label(name, 22)}", "alert_toggle",
                 {"carpark_id": row["carpark_id"], "lot_type": row["lot_type"]}, uid,
             )])
 
-        await send_rich_message(
-            self.client, event.chat_id, "\n\n".join(lines),
-            title=f"Your alerts ({len(rows)})",
-            footer="Alerts are checked every two minutes.",
-            buttons=buttons, edit=edit,
-        )
+        doc = Rich(f"Your alerts ({len(rows)})")
+        doc.table(["", "Carpark", "Tell me at", "Lots"], table)
+        doc.footer("Alerts are checked every two minutes.")
+        return doc.build(), buttons
+
+    async def cmd_alerts(self, event, edit=None) -> None:
+        rich, buttons = self.build_alert_list(event.sender_id)
+        await self._deliver(event, rich, buttons, edit)
 
     async def cmd_nearby(self, event, lat: float, lng: float) -> None:
         nearest = self._nearest(lat, lng)
         if not nearest:
-            await send_rich_message(
-                self.client, event.chat_id,
+            doc = Rich("Nothing to show yet").para(
                 "I have no carpark positions cached yet. Please try again in a "
-                "minute while I pull the latest feed.",
-                title="Nothing to show yet",
+                "minute while I pull the latest feed."
             )
+            await self._deliver(event, doc.build())
             return
         await self._result_list(
             event, nearest, title="Closest carparks to you",
@@ -465,10 +464,10 @@ class Bot:
     async def search(self, event, term: str) -> None:
         term = term.strip()
         if len(term) < 2:
-            await send_rich_message(
-                self.client, event.chat_id,
+            await event.respond(
                 "Please send at least two characters, or share your location "
                 "to see what is nearby.",
+                parse_mode=None,
             )
             return
 
@@ -495,22 +494,22 @@ class Bot:
 
         places = await self.data.geocode(term, limit=1)
         if not places:
-            await send_rich_message(
-                self.client, event.chat_id,
-                f"I could not find anything for <b>{esc(term)}</b>.\n\n"
-                "Try a carpark code such as <code>HE12</code>, a building name, "
-                "or share your location instead.",
-                title="No match",
+            doc = Rich("No match").para(
+                f"I could not find anything for **{escape_md(term)}**."
+            ).para(
+                "Try a carpark code such as `HE12`, a building name, "
+                "or share your location instead."
             )
+            await self._deliver(event, doc.build())
             return
 
         place = places[0]
         nearest = self._nearest(place["lat"], place["lng"])
         if not nearest:
-            await send_rich_message(
-                self.client, event.chat_id,
+            await event.respond(
                 "I found the place but have no carpark data cached yet. Please "
                 "try again shortly.",
+                parse_mode=None,
             )
             return
         await self._result_list(
@@ -654,38 +653,36 @@ class Bot:
                  "development": row["development"], "threshold": value}, uid,
             ) for value in ALERT_THRESHOLDS
         ], [inline("Cancel", "dismiss", {}, uid)]]
-        await send_rich_message(
-            self.client, event.chat_id,
-            f"How free should <b>{esc(render.carpark_title(row))}</b> be before "
-            "I message you?",
-            title="Set an alert", buttons=buttons, edit=event,
+        doc = Rich("Set an alert").para(
+            f"How free should **{escape_md(render.carpark_title(row))}** be "
+            "before I message you?"
         )
+        await self._deliver(event, doc.build(), buttons, edit=event)
 
     async def _do_unlink(self, event, wipe: bool) -> None:
         uid = event.sender_id
         removed = await self.sb.detach_all_sessions(uid)
+        doc = Rich("Link removed")
         if wipe:
             cleared = await self.sb.clear_favourites(uid)
             for row in storage.list_alerts(uid):
                 storage.delete_alert(uid, row["carpark_id"], row["lot_type"])
-            body = (
-                f"Unlinked <b>{removed}</b> browser session"
+            doc.para(
+                f"Unlinked **{removed}** browser session"
                 f"{'s' if removed != 1 else ''} and deleted "
-                f"<b>{cleared}</b> saved carpark"
-                f"{'s' if cleared != 1 else ''} along with your alerts.\n\n"
-                "Anything still stored in a browser stays on that device only."
-            )
+                f"**{cleared}** saved carpark"
+                f"{'s' if cleared != 1 else ''} along with your alerts."
+            ).para("Anything still stored in a browser stays on that device only.")
         else:
-            body = (
-                f"Unlinked <b>{removed}</b> browser session"
-                f"{'s' if removed != 1 else ''}.\n\n"
+            doc.para(
+                f"Unlinked **{removed}** browser session"
+                f"{'s' if removed != 1 else ''}."
+            ).para(
                 "Your saved carparks are still here, so linking a device again "
                 "brings them straight back."
             )
         await event.answer("Done.")
-        await send_rich_message(
-            self.client, event.chat_id, body, title="Link removed", edit=event,
-        )
+        await self._deliver(event, doc.build(), edit=event)
 
     # ── backup code approval ────────────────────────────────────────────────
 
@@ -695,23 +692,22 @@ class Bot:
         chat_id = storage.chat_id_for(uid) or uid
         request_id = str(request["id"])
         session = str(request.get("session_id") or "")
-        body = (
+        doc = Rich("Approve new backup codes?").para(
             "A browser session that is linked to you has asked for a new set of "
-            "backup codes.\n\n"
-            f"Session{DOT}<code>{esc(session[:8])}…</code>\n\n"
+            "backup codes."
+        ).para(
+            f"Session{DOT}`{escape_md(session[:8])}`…"
+        ).para(
             "Backup codes let someone reconnect a browser to your saved carparks "
-            "without opening Telegram. Approve this only if it was you.\n\n"
+            "without opening Telegram. Approve this only if it was you."
+        ).para(
             "Approving replaces any codes you were given before."
-        )
+        ).footer("This request expires on its own if you ignore it.")
         buttons = [[
             inline("✅ Approve", "backup_approve", {"request_id": request_id}, uid),
             inline("⛔ Not me", "backup_deny", {"request_id": request_id}, uid),
         ]]
-        await send_rich_message(
-            self.client, chat_id, body, title="Approve new backup codes?",
-            footer="This request expires on its own if you ignore it.",
-            buttons=buttons,
-        )
+        await send_rich_message(self.client, chat_id, doc.build(), buttons)
 
     async def _approve_backup(self, event, request_id: str) -> None:
         uid = event.sender_id
@@ -721,12 +717,11 @@ class Bot:
             return
         if request["status"] != "pending":
             await event.answer(f"Already {request['status']}.", alert=True)
-            await send_rich_message(
-                self.client, event.chat_id,
-                f"This request was already handled, so nothing changed. Status: "
-                f"<b>{esc(request['status'])}</b>.",
-                title="Nothing to do", edit=event,
+            doc = Rich("Nothing to do").para(
+                "This request was already handled, so nothing changed. Status: "
+                f"**{escape_md(request['status'])}**."
             )
+            await self._deliver(event, doc.build(), edit=event)
             return
 
         batch = backup_codes.generate_batch()
@@ -739,18 +734,17 @@ class Bot:
             return
 
         await event.answer("Approved.")
-        await send_rich_message(
-            self.client, event.chat_id,
-            f"<b>{len(batch)}</b> new backup codes are ready. Go back to the web "
-            "app and they will appear there for you to save.\n\n"
+        doc = Rich("Codes generated").para(
+            f"**{len(batch)}** new backup codes are ready. Go back to the web "
+            "app and they will appear there for you to save."
+        ).para(
             "They are shown once and only on the site, so they never sit in your "
-            "Telegram history. Any codes from before this no longer work.\n\n"
+            "Telegram history. Any codes from before this no longer work."
+        ).para(
             "If the page has closed already, ask for a new set and approve it "
-            "again.",
-            title="Codes generated",
-            footer="The site has about ten minutes to collect them.",
-            edit=event,
-        )
+            "again."
+        ).footer("The site has about ten minutes to collect them.")
+        await self._deliver(event, doc.build(), edit=event)
 
     async def _deny_backup(self, event, request_id: str) -> None:
         uid = event.sender_id
@@ -760,13 +754,13 @@ class Bot:
             return
         await self.sb.resolve_backup_request(request_id, "denied")
         await event.answer("Denied.")
-        await send_rich_message(
-            self.client, event.chat_id,
-            "No codes were made and your existing codes are untouched.\n\n"
+        doc = Rich("Request denied").para(
+            "No codes were made and your existing codes are untouched."
+        ).para(
             "If this was not you, use /unlink to disconnect every browser "
-            "session, then link the devices you trust again.",
-            title="Request denied", edit=event,
+            "session, then link the devices you trust again."
         )
+        await self._deliver(event, doc.build(), edit=event)
 
     # ── notifications written by the website ────────────────────────────────
 
@@ -778,29 +772,37 @@ class Bot:
 
         if kind == "backup_code_used":
             remaining = payload.get("remaining")
-            body = (
+            doc = Rich("Backup code used").para(
                 "A backup code was just used to reconnect a browser to your "
-                "saved carparks.\n\n"
-                f"Codes left{DOT}<b>{esc(remaining if remaining is not None else 'unknown')}</b>\n\n"
+                "saved carparks."
+            ).para(
+                f"Codes left{DOT}"
+                f"**{escape_md(remaining if remaining is not None else 'unknown')}**"
+            ).para(
                 "If that was not you, remove the link now and generate a fresh "
                 "set of codes from the web app."
             )
             buttons = [[inline("Remove the link", "unlink_prompt", {}, uid)]]
-            await send_rich_message(
-                self.client, chat_id, body, title="Backup code used",
-                buttons=buttons,
-            )
+            await send_rich_message(self.client, chat_id, doc.build(), buttons)
         elif kind == "session_unlinked":
-            await send_rich_message(
-                self.client, chat_id,
+            doc = Rich("Device unlinked").para(
                 "A browser session was unlinked from the web app. Your saved "
-                "carparks are untouched.",
-                title="Device unlinked",
+                "carparks are untouched."
             )
+            await send_rich_message(self.client, chat_id, doc.build())
         elif kind == "message":
-            await send_rich_message(
-                self.client, chat_id, esc(payload.get("text") or ""),
-                title=payload.get("title"),
-            )
+            title = payload.get("title")
+            text = str(payload.get("text") or "")
+            if not text and not title:
+                log.info("Ignoring empty message notification %s", note.get("id"))
+                return
+            if not title:
+                # A bare line of text is not structured, so it goes as is.
+                await self.client.send_message(chat_id, text, parse_mode=None)
+                return
+            doc = Rich(str(title))
+            if text:
+                doc.para(escape_md(text))
+            await send_rich_message(self.client, chat_id, doc.build())
         else:
             log.info("Ignoring unknown notification kind %r", kind)

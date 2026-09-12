@@ -14,7 +14,8 @@ import time
 
 import render
 import storage
-from render import DOT, esc, send_rich_message
+from render import DOT, Rich, escape_md
+from reply import send_rich_message
 
 log = logging.getLogger(__name__)
 
@@ -149,18 +150,15 @@ class Scheduler:
             has_alert=True,
             expanded_nav=True,
         )
-        body = (
-            f"<b>{esc(render.carpark_title(row))}</b> has "
-            f"<b>{lots}</b> lot{'s' if lots != 1 else ''} free right now, which "
+        doc = Rich("Lots have freed up").para(
+            f"**{escape_md(render.carpark_title(row))}** has "
+            f"**{lots}** lot{'s' if lots != 1 else ''} free right now, which "
             f"is at or above the {alert['threshold']} you asked for."
-            f"\n\n{render.carpark_block(row, None, storage.carparks_updated_at())}"
         )
+        render.carpark_card(doc, row, None, storage.carparks_updated_at(), level=2)
+        doc.footer("I will stay quiet until this carpark fills and frees again.")
         try:
-            await send_rich_message(
-                self.bot.client, chat_id, body, title="Lots have freed up",
-                footer="I will stay quiet until this carpark fills and frees again.",
-                buttons=buttons,
-            )
+            await send_rich_message(self.bot.client, chat_id, doc.build(), buttons)
         except Exception as exc:
             log.warning("Could not deliver alert %s: %s", alert["id"], exc)
 
