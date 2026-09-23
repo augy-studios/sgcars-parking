@@ -1,4 +1,7 @@
-const CACHE = "sgcars-v5";
+// Bump on every deploy that changes anything this worker serves. A changed
+// byte here is the only thing that makes the browser see an update, and so
+// the only thing that shows the update bar.
+const CACHE = "sgcars-v6";
 
 const ASSETS = [
   "/",
@@ -11,6 +14,7 @@ const ASSETS = [
   "/js/ui.js",
   "/js/favourites.js",
   "/js/link.js",
+  "/js/sw-update.js",
   "/manifest.json",
   "/favicon.ico",
   "/SCPH-main.png",
@@ -20,11 +24,13 @@ const ASSETS = [
   "/images/screenshot_2.png"
 ];
 
+// No skipWaiting() here and no clients.claim() in activate: a new worker
+// installs and then waits until the reader presses Reload in the update bar
+// (js/sw-update.js). Either call here would swap versions under an open page.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(ASSETS))
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -35,7 +41,15 @@ self.addEventListener("activate", (event) => {
       )
     )
   );
-  self.clients.claim();
+});
+
+self.addEventListener("message", (event) => {
+  const type = typeof event.data === "string" ? event.data : event.data?.type;
+
+  // The only place either of these is ever called.
+  if (type === "skip-waiting") {
+    event.waitUntil(self.skipWaiting().then(() => self.clients.claim()));
+  }
 });
 
 // The sync endpoints are polled and must never be answered from the cache,

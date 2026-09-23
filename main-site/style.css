@@ -205,7 +205,8 @@ body.modal-open { overflow: hidden; }
 
 /* ---- mode toggle ---- */
 .mode-toggle {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   padding: 4px;
   border-radius: 14px;
@@ -230,6 +231,14 @@ body.modal-open { overflow: hidden; }
   background: var(--brand-fill);
   color: var(--on-brand);
 }
+/* Time-based: its own row under Light / Dark. */
+.mode-btn-wide { grid-column: 1 / -1; }
+.mode-note {
+  font-size: 0.78rem;
+  color: var(--muted-strong);
+  padding: 0 4px;
+}
+.mode-note[hidden] { display: none; }
 
 /* ---- swatch grid ---- */
 .swatch-grid {
@@ -283,6 +292,32 @@ body.modal-open { overflow: hidden; }
 ::-webkit-scrollbar-thumb {
   background: var(--brand-fill-strong);
   border-radius: 3px;
+}
+
+/* ---- update bar (drawn by js/sw-update.js) ---- */
+/* Flat and above the header, so it scrolls away while the header sticks. */
+.update-notice {
+  background: color-mix(in srgb, var(--brand) 30%, var(--bg));
+  border-bottom: 1px solid var(--surface-border);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.update-notice-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  /* Under the notch on a phone, where the bar is the topmost thing on screen. */
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+.update-notice p { flex: 1 1 auto; min-width: 0; }
+.update-notice .primary-btn,
+.update-notice .outline-btn {
+  flex: none;
+  padding: 6px 12px;
+  font-size: 0.85rem;
 }
 
 /* ---- header ---- */

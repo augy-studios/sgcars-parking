@@ -37,6 +37,36 @@ body {
   background-color: #000065;
 }
 
+/* Update bar (js/sw-update.js). This page has no theme tokens, so its own colours. */
+.update-notice {
+  background: rgba(204, 255, 204, 0.15);
+  border-bottom: 1px solid rgba(204, 255, 204, 0.3);
+  color: white;
+  font-family: Jua, sans-serif;
+  font-size: 0.875rem;
+}
+.update-notice-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+.update-notice p { flex: 1 1 auto; min-width: 0; margin: 0; }
+.update-notice button {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+  border: 1.5px solid #ccffcc;
+  background: transparent;
+  color: white;
+}
+.update-notice .primary-btn { background: #ccffcc; color: #121815; }
+
 .title-text {
   text-align: center;
   align-items: center;
