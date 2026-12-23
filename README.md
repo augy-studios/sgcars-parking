@@ -18,6 +18,7 @@ cover Orchard, Marina, HarbourFront and Jurong Lake District.
 | --- | --- |
 | [`main-site/`](main-site/) | The web app. Static PWA plus serverless functions on Vercel. |
 | [`main-site/migrations/`](main-site/migrations/) | Supabase schema for the favourites sync. |
+| [`docs/`](docs/) | [liquid-glass-spec.md](docs/liquid-glass-spec.md), how the liquid glass works. |
 | [`telegram-bot/`](telegram-bot/) | The Telegram bot. Python and Telethon, running on a VPS. |
 
 Each part has its own README. The bot also has a
@@ -27,6 +28,9 @@ first run.
 ---
 
 ## The web app
+
+The header, dialogs and detail sheet are liquid glass, with a High and Low graphics
+setting in the theme window.
 
 A vanilla JavaScript progressive web app with no build step. Open the files
 and they run.

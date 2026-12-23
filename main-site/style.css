@@ -8,7 +8,8 @@
   user-select: none;
 }
 
-html, body { height: 100%; }
+/* Not on the body: it would end there, and the sticky header with it. */
+html { height: 100%; }
 input, textarea { user-select: text; }
 
 :link, :visited { color: var(--brand-ink); }
@@ -1679,4 +1680,50 @@ button.stat-pill.active {
   color: var(--error);
   border-color: color-mix(in srgb, var(--error) 40%, transparent);
   background: color-mix(in srgb, var(--error) 10%, var(--surface));
+}
+
+/* ---- liquid glass, per docs/liquid-glass-spec.md
+   js/glass.js says what is glass. What sits in the page is content: plain
+   surfaces. ---- */
+.app-main .glass,
+.cp-card {
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.stat-pill,
+.page-btn {
+  --surface: var(--card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Text on glass takes the ink. */
+.liquid-glass .last-updated-bar,
+.liquid-glass .modal .modal-section-label { color: var(--muted-strong); }
+.liquid-glass .search-suggestions,
+.liquid-glass #detail-sheet { --lens-tint: color-mix(in srgb, var(--bg) 78%, transparent); }
+
+/* The map's popups sit inside a glass dialog, so they are not glass too. */
+.liquid-glass #leaflet-map .leaflet-popup-content-wrapper,
+.liquid-glass #leaflet-map .leaflet-popup-tip {
+  background: color-mix(in srgb, var(--bg) 92%, transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Dimming only: a blur here would leave the glass above nothing to bend. */
+.liquid-glass .modal-overlay,
+.liquid-glass .bottom-sheet-overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Dimming only. A fade here would leave the dialog's glass nothing to bend. */
+.liquid-glass .modal-backdrop { transition: background-color 0.2s ease, visibility 0s linear 0s; }
+.liquid-glass .modal-backdrop.hidden {
+  opacity: 1;
+  background-color: transparent;
+  transition: background-color 0.18s ease, visibility 0s linear 0.18s;
 }

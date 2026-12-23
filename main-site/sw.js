@@ -1,11 +1,12 @@
 // Bump on every deploy that changes anything this worker serves. A changed
 // byte here is the only thing that makes the browser see an update, and so
 // the only thing that shows the update bar.
-const CACHE = "sgcars-v6";
+const CACHE = "sgcars-v7";
 
 const ASSETS = [
   "/",
   "/index.html",
+  "/liquid-glass.css",
   "/style.css",
   "/script.js",
   "/map.js",
@@ -15,6 +16,8 @@ const ASSETS = [
   "/js/favourites.js",
   "/js/link.js",
   "/js/sw-update.js",
+  "/js/glass.js",
+  "/js/glass-page.js",
   "/manifest.json",
   "/favicon.ico",
   "/SCPH-main.png",

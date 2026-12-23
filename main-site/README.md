@@ -57,6 +57,17 @@ Telegram, and are shown once, on the page that asked.
 
 ---
 
+## Liquid glass
+
+The header, the search suggestions, the dialogs and the carpark detail sheet are
+liquid glass, to `docs/liquid-glass-spec.md` at the repo root: they bend the page
+behind them in Chromium, and are frosted with lit edges elsewhere. The search box,
+filters and cards are content, so they stay plain. `js/glass-page.js` and
+`liquid-glass.css` are copied from the spec unchanged; `js/glass.js` says what is
+glass here. Graphics Low in the theme window brings back the plain frosted glass.
+
+---
+
 ## Layout
 
 | Path | What it is |
@@ -68,6 +79,7 @@ Telegram, and are shown once, on the page that asked.
 | `js/favourites.js` | The favourites store, local or synced |
 | `js/link.js` | The Telegram sync panel |
 | `js/icons.js`, `js/ui.js` | Inline icons and modal helpers |
+| `liquid-glass.css`, `js/glass.js`, `js/glass-page.js` | Liquid glass |
 | `sw.js` | Service worker. Sync endpoints are never cached |
 | `api/` | Vercel serverless functions |
 | `migrations/` | Supabase schema for sync |
