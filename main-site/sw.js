@@ -1,7 +1,7 @@
 // Bump on every deploy that changes anything this worker serves. A changed
 // byte here is the only thing that makes the browser see an update, and so
 // the only thing that shows the update bar.
-const CACHE = "sgcars-v8";
+const CACHE = "sgcars-v9";
 
 const ASSETS = [
   "/",
@@ -73,8 +73,12 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetched = fetch(event.request).then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, clone));
+        // Error pages are never saved, or an outage would show again on the
+        // next visit. Opaque ones (fonts from another site) hide their status.
+        if (response.ok || response.type === "opaque") {
+          const clone = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, clone));
+        }
         return response;
       }).catch(() => cached);
       return cached || fetched;
